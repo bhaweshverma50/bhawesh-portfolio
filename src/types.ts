@@ -1,13 +1,3 @@
-export type RouteKey = 'home' | 'work' | 'blog' | 'contact' | 'project' | 'post';
-
-export interface Theme {
-  label: string;
-  accent: string;
-  bg: string;
-  bg2: string;
-  bg3: string;
-}
-
 export interface ProjectMedia {
   src: string;
   alt: string;
@@ -78,61 +68,4 @@ export interface Post {
   canonical?: string;
   /** prerendered, sanitized HTML body */
   html: string;
-}
-
-export interface ExperienceItem {
-  when: string;
-  role: string;
-  co: string;
-  desc: string;
-  place: string;
-}
-
-export interface SkillGroup {
-  cat: string;
-  items: string[];
-}
-
-export interface EducationItem {
-  degree: string;
-  school: string;
-  when: string;
-  note?: string;
-}
-
-export interface Fact {
-  k: string;
-  v: string;
-}
-
-export interface MarqueeItem {
-  label: string;
-  hot?: boolean;
-}
-
-export interface HeadlineLine {
-  text: string;
-  outline?: boolean;
-  /** extra phrases the line loops through with a scramble effect (text is the first) */
-  rotate?: string[];
-}
-
-/* ---- Tweaks (curated: tasteful, performant, flicker-free) ---- */
-export type HeroFx = 'dots' | 'off';
-export type CursorStyle = 'ring' | 'minimal' | 'off';
-export type TransitionStyle = 'wipe' | 'slide' | 'fade';
-export type TransSpeed = 'fast' | 'normal' | 'slow';
-
-export interface Tweaks {
-  /** hero ambient background effect */
-  heroFx: HeroFx;
-  /** custom cursor style */
-  cursor: CursorStyle;
-  /** film-grain overlay */
-  grain: boolean;
-  /** master switch for ambient/looping motion (marquee, hero rotation, caret, reveals) */
-  motion: boolean;
-  /** page-transition wipe style */
-  transition: TransitionStyle;
-  transSpeed: TransSpeed;
 }

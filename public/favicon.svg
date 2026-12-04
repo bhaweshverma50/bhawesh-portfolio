@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bhawesh">
-  <rect width="64" height="64" rx="14" fill="#0a0a0a"/>
-  <text x="31" y="45" font-family="'Clash Display',Archivo,Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#e8e6e1" text-anchor="middle">B</text>
-  <circle cx="49" cy="17" r="5.5" fill="#b6ff3a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Bhawesh Verma">
+  <!-- One glyph cell: a B drawn on the 16 pixel grid, with the cursor block that
+       follows it. Sharp at 16 and 32, and it scales up as blocks. -->
+  <rect width="16" height="16" fill="#2431E8"/>
+  <path fill="#F3EFE3" d="M1 2h8v1h1v3H9v1h1v1h1v5h-1v1H1Z"/>
+  <path fill="#2431E8" d="M4 4h3v2H4Zm0 5h4v3H4Z"/>
+  <rect x="12" y="11" width="3" height="3" fill="#FFC531"/>
 </svg>

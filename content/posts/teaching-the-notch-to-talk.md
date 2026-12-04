@@ -3,7 +3,7 @@ title: "Teaching the notch to talk: now-playing for any app on macOS"
 date: 2026-06-06
 tag: macOS
 summary: How Perch shows live now-playing from any app (Spotify, a YouTube tab, anything) by getting past the entitlement Apple bolted onto the private MediaRemote framework. Plus the AppleScript bug that fails by compiling.
-cover: /projects/perch/media.png
+cover: /media/perch/poster-landscape.webp
 links:
   - { label: GitHub, url: https://github.com/bhaweshverma50/perch }
 ---
@@ -13,7 +13,7 @@ MacBook notch. The feature that makes it feel alive is the smallest one: when
 audio plays, album art and an EQ slide out to flank the notch, with the track
 title marqueeing underneath, no hover, no click.
 
-![Perch's now-playing island](/projects/perch/media.png "The expanded media island: artwork, transport, and a drag-to-seek scrubber")
+![Perch's now-playing island](/media/perch/poster-landscape.webp "The expanded media island: artwork, transport, and a drag-to-seek scrubber")
 
 The catch is the word *audio*. Not "Spotify". Not "Music". **Whatever is making
 sound**: a YouTube tab in Safari, a podcast in Overcast, a video in IINA. Getting

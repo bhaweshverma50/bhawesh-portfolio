@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Source for public/og-image.png (1200x630). Render with: node scripts/brand/render.mjs -->
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Archivo'; src: url('../../public/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #2431e8; color: #f3efe3; font-family: 'Archivo', sans-serif; -webkit-font-smoothing: antialiased; }
+  .card { position: absolute; inset: 0; padding: 50px 56px 46px; display: flex; flex-direction: column; box-sizing: border-box; }
+  .lock { margin: 0; font-weight: 900; text-transform: uppercase; line-height: 0.8; }
+  .lock span { display: block; white-space: nowrap; transform-origin: 0 0; width: max-content; }
+  .row { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .line { margin: 0; font-size: 33px; line-height: 1.18; font-weight: 500; font-stretch: 96%; letter-spacing: -0.008em; max-width: 21.5em; }
+  .site { margin: 0; font-size: 24px; font-weight: 700; white-space: nowrap; }
+</style>
+<div class="card">
+  <h1 class="lock"><span>Bhawesh</span><span>Verma</span></h1>
+  <div class="row">
+    <p class="line">I take rough ideas to products people use: voice AI, native Mac apps, AI tools and the backends behind them.</p>
+    <p class="site">bhawesh.dev</p>
+  </div>
+</div>
+<script>
+  // Set both lines to the card's width at one height: pick each line's width
+  // on the variable axis, then close the last few percent with a scale.
+  document.fonts.ready.then(() => {
+    const W = 1200 - 112;
+    const lines = [...document.querySelectorAll('.lock span')];
+    const steps = [62, 68, 75, 81, 87, 93, 100, 106, 112, 118, 125];
+    let best = null;
+    for (let size = 120; size <= 420; size += 2) {
+      let cost = 0;
+      const pick = lines.map((el) => {
+        el.style.fontSize = size + 'px';
+        let b = null;
+        for (const s of steps) {
+          el.style.fontStretch = s + '%';
+          const e = Math.abs(Math.log(W / el.getBoundingClientRect().width));
+          if (!b || e < b.e) b = { e, s };
+        }
+        cost = Math.max(cost, b.e);
+        return b.s;
+      });
+      const tall = size * 0.8 * lines.length;
+      if (tall <= 368 && cost <= 0.05 && (!best || size > best.size)) best = { size, pick };
+    }
+    lines.forEach((el, i) => {
+      el.style.fontSize = best.size + 'px';
+      el.style.fontStretch = best.pick[i] + '%';
+      el.style.transform = 'none';
+      el.style.transform = `scaleX(${W / el.getBoundingClientRect().width})`;
+      el.style.marginBottom = i ? '0' : '14px';
+    });
+    document.body.dataset.ready = '1';
+  });
+</script>
+</html>

@@ -1,7 +1,7 @@
-import { test, expect, type ConsoleMessage } from '@playwright/test';
-import { SITE, SOCIALS } from '../config/site';
+import { test, expect, type ConsoleMessage, type Page } from '@playwright/test';
+import { SITE } from '../config/site';
 
-function watchErrors(page: import('@playwright/test').Page) {
+function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on('console', (m: ConsoleMessage) => {
     if (m.type() === 'error') errors.push(m.text());
@@ -9,97 +9,80 @@ function watchErrors(page: import('@playwright/test').Page) {
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
 }
+const ready = (page: Page) => page.locator('.p-fable[data-ready]').waitFor();
 
-test('home renders with the right title and no console errors', async ({ page }) => {
+test('home shows the name, what he does and both actions, with no console errors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page).toHaveTitle(SITE.title);
-  await expect(page.locator('.hero h1')).toBeVisible();
-  await expect(page.locator('.tweaks-fab')).toBeVisible();
+  await ready(page);
+  await expect(page).toHaveTitle(SITE.name);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SITE.name);
+  await expect(page.getByRole('link', { name: 'See the work' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Write to me' }).first()).toBeVisible();
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('routes update the document title', async ({ page }) => {
+test('work lists all eight projects and opens one', async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto('/#/work');
-  await expect(page.locator('.page-hero h1')).toHaveText('Work');
-  await expect(page).toHaveTitle(`Work | ${SITE.firstName}`);
-
-  await page.goto('/#/contact');
-  await expect(page).toHaveTitle(`Contact | ${SITE.firstName}`);
-
-  await page.goto('/#/project/validatyr');
-  await expect(page.locator('.detail-title')).toHaveText('Validatyr');
-  await expect(page).toHaveTitle(`Validatyr | ${SITE.firstName}`);
+  await ready(page);
+  await expect(page).toHaveTitle(`Work | ${SITE.name}`);
+  await expect(page.locator('a.f-row')).toHaveCount(8);
+  await page.locator('a.f-row', { hasText: 'SpaceLens' }).click();
+  await expect(page).toHaveURL(/#\/project\/spacelens$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('SpaceLens');
+  await expect(page).toHaveTitle(`SpaceLens | ${SITE.name}`);
+  await expect(page.locator('.f-proj-hero video, .f-proj-hero img').first()).toBeAttached();
+  expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('the Tweaks panel opens from the dial', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.twk-panel')).toHaveCount(0);
-  await page.getByRole('button', { name: /open the tweaks panel/i }).click();
-  await expect(page.locator('.twk-panel')).toBeVisible();
-  await expect(page.locator('.twk-panel select, .twk-panel .twk-toggle').first()).toBeVisible();
+test('writing lists the posts and a post opens in the reader', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#/writing');
+  await ready(page);
+  await expect(page).toHaveTitle(`Writing | ${SITE.name}`);
+  const first = page.locator('.f-posts a').first();
+  const title = (await first.locator('.f-po-title').innerText()).trim();
+  await first.click();
+  await expect(page).toHaveURL(/#\/post\//);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(page.locator('.f-prose p').first()).toBeVisible();
+  expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('contact email links use the configured mailto and the form gives feedback', async ({ page }) => {
-  await page.goto('/#/contact');
-  const sayHello = page.locator('.contact h2 a').first();
-  await expect(sayHello).toHaveAttribute('href', `mailto:${SITE.email}`);
-
-  await page.locator('#cf-message').fill('Loved the work, want to collaborate.');
-  await page.getByRole('button', { name: /send message/i }).click();
-  await expect(page.locator('.cform-status')).toContainText(/opening your email app/i);
-});
-
-test('configured social links render and open in a new tab', async ({ page }) => {
-  await page.goto('/#/contact');
-  const configured = SOCIALS.filter((s) => s.url);
-  await expect(page.locator('.contact-links a')).toHaveCount(configured.length);
-  const gh = page.locator('.contact-links a', { hasText: 'GitHub' });
-  await expect(gh).toHaveAttribute('target', '_blank');
-  await expect(gh).toHaveAttribute('href', /github\.com/);
-});
-
-test('a project detail page shows real content + links', async ({ page }) => {
-  await page.goto('/#/project/beyond-bmi');
-  await expect(page.locator('.detail-title')).toHaveText('BeyondBMI');
-  // BeyondBMI has both a live demo and a repo configured
-  await expect(page.getByRole('link', { name: /live demo/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /view source/i })).toBeVisible();
-});
-
-test('the Open Source section lists real repos linking to GitHub', async ({ page }) => {
-  await page.goto('/#/work');
-  const repos = page.locator('[data-screen-label="Open Source"] .repo');
-  await expect(repos.first()).toBeVisible();
-  await expect(repos).toHaveCount(6);
-  await expect(page.locator('[data-screen-label="Open Source"] .repo', { hasText: 'storage-ai' })).toHaveAttribute(
-    'href',
-    /github\.com\/bhaweshverma50\/storage-ai/,
-  );
-});
-
-test('the Writing listing renders posts', async ({ page }) => {
+test('/blog lands on writing, and an unknown address gets the not-found page', async ({ page }) => {
   await page.goto('/#/blog');
-  await expect(page.locator('.writing .post').first()).toBeVisible();
+  await expect(page).toHaveURL(/#\/writing$/);
+  await page.goto('/#/definitely-not-a-page');
+  await ready(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
+  await expect(page).toHaveTitle(`Not found | ${SITE.name}`);
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SITE.name);
 });
 
-test('a rich post renders highlighted code, cover, and cross-post links', async ({ page }) => {
-  // Navigate to the known sample slug directly so assertions don't depend on
-  // which post happens to sort first (a coverless/code-less post could break a
-  // "click the first row" approach).
-  await page.goto('/#/post/citations-or-it-didnt-happen');
-  await expect(page.locator('.post-title')).toBeVisible();
-  await expect(page.locator('.post-body pre.shiki')).toBeVisible();      // highlighted code
-  await expect(page.locator('.post-cover img')).toBeVisible();           // cover image
-  await expect(page.locator('.post-links a', { hasText: /linkedin/i })).toHaveAttribute('target', '_blank');
+test('contact has the form, the address and the résumé', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#/contact');
+  await ready(page);
+  await expect(page).toHaveTitle(`Contact | ${SITE.name}`);
+  await expect(page.getByLabel('What do you want built?')).toBeVisible();
+  await expect(page.getByRole('link', { name: SITE.email })).toHaveAttribute('href', `mailto:${SITE.email}`);
+  await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', SITE.resumeUrl);
+  // sending with nothing written says what is missing instead of posting
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Write a line or two about what you need, then send.')).toBeVisible();
+  expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('the Writing nav link appears once posts exist', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.nav-links a', { hasText: 'Writing' })).toBeVisible();
-});
-
-test('an unknown route shows a 404', async ({ page }) => {
-  await page.goto('/#/does-not-exist');
-  await expect(page.locator('.page-hero h1')).toHaveText('Page not found');
+test('no page scrolls sideways on a phone', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  for (const path of ['/', '/#/work', '/#/project/callwright', '/#/writing', '/#/contact']) {
+    await page.goto(path);
+    await ready(page);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, path).toBe(0);
+  }
+  await ctx.close();
 });

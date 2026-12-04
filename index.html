@@ -2,38 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Bhawesh Verma | Senior Software Engineer</title>
-
-<!-- Canonical / OG URLs use the custom domain bhawesh.dev. -->
-<meta name="description" content="Bhawesh Verma is a Senior Software Engineer with 4+ years building distributed systems, high-throughput AI orchestration, and RAG architectures in Python & TypeScript." />
-<meta name="author" content="Bhawesh" />
+<meta name="description" content="Bhawesh Verma, senior software engineer at Sanas AI. I take rough ideas to products people use: voice AI, native Mac apps, AI tools and the backends behind them." />
+<meta name="author" content="Bhawesh Verma" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<meta name="theme-color" content="#0a0a0a" />
+<meta name="theme-color" content="#2431E8" />
 <link rel="canonical" href="https://bhawesh.dev/" />
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="/site.webmanifest" />
 
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Bhawesh" />
+<meta property="og:site_name" content="Bhawesh Verma" />
 <meta property="og:title" content="Bhawesh Verma | Senior Software Engineer" />
-<meta property="og:description" content="Distributed systems, high-throughput AI orchestration, and RAG. Senior engineer shipping production AI backends in Python & TypeScript." />
+<meta property="og:description" content="I take rough ideas to products people use: voice AI, native Mac apps, AI tools and the backends behind them." />
 <meta property="og:url" content="https://bhawesh.dev/" />
 <meta property="og:image" content="https://bhawesh.dev/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Bhawesh Verma, set large in bone letters on ultramarine" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Bhawesh Verma | Senior Software Engineer" />
-<meta name="twitter:description" content="Senior engineer shipping production AI backends in Python & TypeScript: distributed systems, high-throughput AI orchestration, and RAG." />
+<meta name="twitter:description" content="I take rough ideas to products people use: voice AI, native Mac apps, AI tools and the backends behind them." />
 <meta name="twitter:image" content="https://bhawesh.dev/og-image.png" />
 
-<!-- fonts: preconnect first, then load with display=swap
-     Swiss Terminal type system — Martian Mono (display) · Inter Tight (body) · Spline Sans Mono (labels/code) -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;600;700&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&family=Spline+Sans+Mono:wght@400;500;600&display=swap" />
+<!-- The one typeface, self-hosted and fetched before anything is laid out. -->
+<link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  @font-face {
+    font-family: 'Archivo';
+    src: url('/fonts/archivo-var.woff2') format('woff2');
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-style: normal;
+    font-display: block;
+  }
+  html { background: #2431e8; }
+  body { margin: 0; }
+</style>
 
 <script type="application/ld+json">
 {
@@ -42,20 +53,20 @@
   "name": "Bhawesh Verma",
   "url": "https://bhawesh.dev/",
   "jobTitle": "Senior Software Engineer",
-  "email": "mailto:bhaweshverma50@gmail.com",
+  "worksFor": { "@type": "Organization", "name": "Sanas AI" },
   "address": { "@type": "PostalAddress", "addressLocality": "Bangalore", "addressCountry": "India" },
-  "description": "Senior software engineer specialising in distributed systems, high-throughput AI orchestration, and RAG architectures.",
+  "description": "I take rough ideas to products people use: voice AI, native Mac apps, AI tools and the backends behind them.",
   "sameAs": [
     "https://github.com/bhaweshverma50",
     "https://linkedin.com/in/bhaweshverma50",
     "https://x.com/binaryBits101"
-  ],
-  "knowsAbout": ["Python", "TypeScript", "FastAPI", "React", "RAG", "LangGraph", "Kubernetes", "Triton Inference Server", "Vector Databases", "Distributed Systems"]
+  ]
 }
 </script>
 </head>
-<body data-page="home">
+<body>
   <div id="root"></div>
+  <noscript>Bhawesh Verma, senior software engineer at Sanas AI. This site needs JavaScript; you can reach me at bhaweshverma50@gmail.com.</noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
