@@ -175,10 +175,7 @@ export const WORK: LabProject[] = [
 export const POSTS_LIST = GENERATED_ORDER.map((s) => POSTS[s]).filter(Boolean).slice(0, 3);
 
 export const PROTOTYPES = [
-  { id: 'signal', label: 'Signal' },
-  { id: 'dotmatrix', label: 'Dot matrix' },
   { id: 'ascii', label: 'ASCII' },
-  { id: 'tape', label: 'Tape' },
   { id: 'type', label: 'Kinetic type' },
   { id: 'merge', label: 'Merged' },
 ] as const;
