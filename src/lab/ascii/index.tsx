@@ -40,7 +40,7 @@ function useEngine() {
 
 const letters = (s: string) => [...new Set([...s.replace(/\s/g, '')])].join('') + [...new Set([...s.replace(/\s/g, '').toUpperCase()])].join('');
 const NAME_RAMP = letters('BHAWESHVERMA');
-const WAVE_RAMP = '.-~_^=';
+const WAVE_RAMP = '.,-~_^=*';
 
 /* ---------- decode reveal ---------- */
 
@@ -115,6 +115,8 @@ function vnoise(x: number) {
 interface HeroState {
   energy: number;
   x: number;
+  px: number;
+  py: number;
 }
 
 function makeHeroDraw(state: HeroState, reduced: boolean): DrawFn {
@@ -262,6 +264,7 @@ interface PlateProps {
   levels?: () => [number, number, number];
   ramp?: string;
   ramp2?: string;
+  terrain?: () => [number, number, number];
   printMs?: number;
   onMove?: (speed: number, x: number) => void;
   onLens?: (on: boolean) => void;
@@ -289,6 +292,7 @@ function GlyphPlate(props: PlateProps) {
       levels: p.levels,
       ramp: p.ramp,
       ramp2: p.ramp2,
+      terrain: p.terrain,
       reduced: p.reduced,
       printMs: p.printMs,
       onMove: (s, x) => latest.current.onMove?.(s, x),
@@ -549,7 +553,7 @@ export default function AsciiPrototype() {
   const statusRef = useRef<HTMLSpanElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
-  const hero = useRef<HeroState>({ energy: 0, x: 0.5 });
+  const hero = useRef<HeroState>({ energy: 0, x: 0.5, px: 0, py: 0 });
   const heroPlate = useRef<Plate | null>(null);
   const [heroLens, setHeroLens] = useState(false);
   const eng = useEngine();
@@ -664,6 +668,14 @@ export default function AsciiPrototype() {
                 blue
                 ramp={NAME_RAMP}
                 ramp2={WAVE_RAMP}
+                terrain={() => {
+                  const s = hero.current;
+                  const tx = reduced ? 0 : (s.x - 0.5) * 36;
+                  const ty = reduced ? 0 : -Math.min(scrollY, 900) * 0.06;
+                  s.px += (tx - s.px) * 0.08;
+                  s.py += (ty - s.py) * 0.08;
+                  return [s.px, s.py, Math.min(1, s.energy)];
+                }}
                 cell={(w) => (w < 760 ? 4.5 : 7)}
                 radius={(w) => (w < 760 ? 110 : 170)}
                 printMs={1100}

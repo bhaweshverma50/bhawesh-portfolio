@@ -24,6 +24,8 @@ uniform float uN2;
 uniform vec2 uRes;
 uniform vec2 uPtr;
 uniform float uLo, uHi, uGamma;
+uniform float uTerr, uTime, uEn;
+uniform vec2 uPar;
 uniform float uCell, uAspect, uN, uR, uAct, uGain, uInvert, uBlue, uPrint, uReveal;
 uniform vec3 uPaper, uInk, uInk2;
 float cellW(vec2 p){
@@ -33,6 +35,33 @@ float cellW(vec2 p){
   return mix(uCell, s, uAct);
 }
 vec3 tex(vec2 uv){ return texture2D(uSrc, clamp(uv, 0.0, 1.0)).rgb; }
+float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+float vn(float x){ float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+/* a quiet spectrogram terrain: far layers small and pale, near layers large and darker */
+vec3 terrain(vec2 p, vec3 col){
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float cw = max(uCell * (0.55 + fl * 0.6), 3.0);
+    vec2 cs = vec2(cw, cw * uAspect);
+    vec2 q = p + uPar * (1.0 + fl);
+    vec2 id = floor(q / cs);
+    vec2 c = (id + 0.5) * cs;
+    vec2 loc = fract(q / cs);
+    float xn = c.x / uRes.x;
+    float yn = 1.0 - (c.y - uPar.y * (1.0 + fl)) / uRes.y;
+    float base = 0.66 - fl * 0.15;
+    float amp = (0.16 + fl * 0.04) * (1.0 + uEn * 0.8);
+    float ridge = base + amp * (0.5 * sin(xn * (5.0 + fl * 3.0) + uTime * (0.12 + fl * 0.05) + fl * 2.0) + vn(xn * (9.0 + fl * 5.0) + uTime * (0.3 + fl * 0.1) + fl * 7.0) - 0.5);
+    if (yn < ridge) {
+      float d = ridge - yn;
+      float dark = clamp((0.3 + d * 2.4) * (0.6 + 0.4 * vn(id.x * 0.7 + fl * 3.0)), 0.0, 1.0);
+      float idx = floor(dark * (uN2 - 0.001));
+      float a = texture2D(uAtlas2, vec2((idx + clamp(loc.x, 0.03, 0.97)) / uN2, clamp(loc.y, 0.02, 0.98))).r;
+      col = mix(col, mix(uInk2, uInk, fl * 0.3), a * (0.15 + fl * 0.12));
+    }
+  }
+  return col;
+}
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   float cw = cellW(p);
@@ -61,7 +90,9 @@ void main(){
   float a1 = texture2D(uAtlas, vec2((idx + lx) / uN, ly)).r;
   float a2 = texture2D(uAtlas2, vec2((idx2 + lx) / uN2, ly)).r;
   float a = mix(a1, a2, step(0.5, bl));
-  vec3 col = mix(uPaper, mix(uInk, uInk2, bl), a);
+  vec3 bg = uPaper;
+  if (uTerr > 0.5) bg = terrain(p, uPaper);
+  vec3 col = mix(bg, mix(uInk, uInk2, bl), a);
   float d = distance(p, uPtr);
   float m = (1.0 - smoothstep(uR * 0.40, uR * 0.52, d)) * uAct * uReveal;
   col = mix(col, tex(p / uRes), m);
@@ -89,6 +120,8 @@ export interface PlateOpts {
   invert?: () => boolean;
   /** [low, high, gamma] levels for the dark channel */
   /** semantic ramp: the glyphs this plate is built from (dark ink) */
+  /** parallax px x/y and energy for the glyph terrain behind the plate */
+  terrain?: () => [number, number, number];
   ramp?: string;
   /** semantic ramp for the second ink */
   ramp2?: string;
@@ -400,7 +433,7 @@ export class Engine {
     }
     this.prog = p;
     gl.useProgram(p);
-    for (const n of ['uSrc', 'uAtlas', 'uAtlas2', 'uN2', 'uRes', 'uPtr', 'uCell', 'uAspect', 'uN', 'uR', 'uAct', 'uGain', 'uLo', 'uHi', 'uGamma', 'uInvert', 'uBlue', 'uPrint', 'uReveal', 'uPaper', 'uInk', 'uInk2'])
+    for (const n of ['uSrc', 'uAtlas', 'uTerr', 'uTime', 'uEn', 'uPar', 'uAtlas2', 'uN2', 'uRes', 'uPtr', 'uCell', 'uAspect', 'uN', 'uR', 'uAct', 'uGain', 'uLo', 'uHi', 'uGamma', 'uInvert', 'uBlue', 'uPrint', 'uReveal', 'uPaper', 'uInk', 'uInk2'])
       this.U[n] = gl.getUniformLocation(p, n);
     this.buf = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
@@ -509,6 +542,13 @@ export class Engine {
     gl.uniform1f(U.uLo, lv[0]);
     gl.uniform1f(U.uHi, lv[1]);
     gl.uniform1f(U.uGamma, lv[2]);
+    const tr = p.o.terrain?.();
+    gl.uniform1f(U.uTerr, tr ? 1 : 0);
+    if (tr) {
+      gl.uniform2f(U.uPar, tr[0] * p.dpr, tr[1] * p.dpr);
+      gl.uniform1f(U.uEn, tr[2]);
+      gl.uniform1f(U.uTime, p.o.reduced ? 1.3 : t % 600);
+    }
     gl.uniform1f(U.uBlue, p.o.blue ? 1 : 0);
     gl.uniform1f(U.uPrint, p.print);
     gl.uniform1f(U.uReveal, p.o.reveal === false ? 0 : 1);
