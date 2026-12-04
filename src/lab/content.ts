@@ -180,5 +180,6 @@ export const PROTOTYPES = [
   { id: 'ascii', label: 'ASCII' },
   { id: 'tape', label: 'Tape' },
   { id: 'type', label: 'Kinetic type' },
+  { id: 'merge', label: 'Merged' },
 ] as const;
 export type PrototypeId = (typeof PROTOTYPES)[number]['id'];
