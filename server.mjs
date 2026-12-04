@@ -30,6 +30,7 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.xml', '.webmanifest']);
 
@@ -54,15 +55,41 @@ async function readStatic(pathname) {
   return null;
 }
 
+const MEDIA = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.avif', '.mp4', '.webm']);
+
 function send(req, res, status, file, body) {
   const ext = extname(file);
   res.statusCode = status;
   res.setHeader('Content-Type', TYPES[ext] ?? 'application/octet-stream');
-  // Vite's hashed bundles never change; everything else must revalidate.
+  // Vite's hashed bundles never change; media changes rarely (a day is fine);
+  // everything else must revalidate.
   res.setHeader(
     'Cache-Control',
-    file.startsWith(join(ROOT, 'assets') + sep) ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate'
+    file.startsWith(join(ROOT, 'assets') + sep)
+      ? 'public, max-age=31536000, immutable'
+      : MEDIA.has(ext)
+        ? 'public, max-age=86400'
+        : 'public, max-age=0, must-revalidate'
   );
+  // Safari will not play <video> without byte ranges.
+  if (!COMPRESSIBLE.has(ext)) {
+    res.setHeader('Accept-Ranges', 'bytes');
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (m && status === 200 && (m[1] || m[2])) {
+      const size = body.length;
+      let start = m[1] ? Number(m[1]) : size - Number(m[2]);
+      let end = m[1] && m[2] ? Number(m[2]) : size - 1;
+      start = Math.max(0, start);
+      end = Math.min(end, size - 1);
+      if (start > end || start >= size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+        return;
+      }
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      body = body.subarray(start, end + 1);
+    }
+  }
   if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
     body = gzipSync(body);
     res.setHeader('Content-Encoding', 'gzip');
