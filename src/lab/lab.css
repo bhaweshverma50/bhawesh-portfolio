@@ -1,0 +1,42 @@
+/* Lab switcher only. Neutral on purpose so it never reads as part of a prototype. */
+.lab-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2147483000;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  font: 500 13px/1 system-ui, -apple-system, sans-serif;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lab-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #a1a1aa;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.lab-bar a:hover { color: #fafafa; background: rgba(255, 255, 255, 0.06); }
+.lab-bar a[aria-current='page'] { color: #fafafa; font-weight: 600; }
+.lab-bar a:focus-visible { outline: 2px solid #fafafa; outline-offset: -2px; }
+.lab-bar kbd {
+  font: 500 11px/1 system-ui, sans-serif;
+  color: #71717a;
+  border: 1px solid #3f3f46;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.lab-bar .lab-exit { color: #71717a; border-left: 1px solid #3f3f46; border-radius: 0 8px 8px 0; margin-left: 4px; }
+@media (max-width: 520px) { .lab-bar kbd { display: none; } }
