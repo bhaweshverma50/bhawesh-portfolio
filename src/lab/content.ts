@@ -80,6 +80,8 @@ export interface LabProject {
   fact?: [string, string];
   /** existing case-study route, when one exists */
   page?: string;
+  /** a post about how it was built, as a route like /post/<slug> */
+  writeup?: string;
 }
 
 const p = (slug: string) => PROJECTS[slug];
@@ -114,7 +116,8 @@ export const WORK: LabProject[] = [
     year: '2025',
     kind: 'own',
     stack: ['FastAPI', 'Gemini', 'Flutter'],
-    repo: p('validatyr')?.repo,
+    link: { label: 'Try it', url: 'https://validatyr.bhawesh.dev' },
+    writeup: '/post/anatomy-of-a-verdict',
     media: '/projects/validatyr/validation-flow.gif',
     page: '/project/validatyr',
     fact: ['0 to 100', 'Opportunity Score in under a minute'],
@@ -127,6 +130,8 @@ export const WORK: LabProject[] = [
     kind: 'own',
     stack: ['Swift', 'SwiftUI', 'Ollama'],
     repo: p('spacelens')?.repo,
+    link: { label: 'Download', url: 'https://github.com/bhaweshverma50/spacelens/releases/latest' },
+    writeup: '/post/mapping-a-million-files',
     media: '/projects/spacelens/explorer-drilldown.gif',
     page: '/project/spacelens',
     fact: ['~30 s', 'to map a full disk'],
@@ -139,6 +144,7 @@ export const WORK: LabProject[] = [
     kind: 'own',
     stack: ['Swift', 'AppKit'],
     repo: p('perch')?.repo,
+    writeup: '/post/teaching-the-notch-to-talk',
     media: '/projects/perch/hero.gif',
     page: '/project/perch',
   },

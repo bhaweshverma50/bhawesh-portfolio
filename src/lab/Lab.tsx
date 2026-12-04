@@ -47,7 +47,8 @@ function useTabTitle(id: PrototypeId | undefined) {
   }, [id]);
 }
 
-/* Prototype lab: /#/lab/<id>. Each prototype is a full home page in its own
+/* Prototype lab: /#/lab/<id>, with prototype-owned sub-pages under
+   /#/lab/<id>/... (e.g. /lab/fable/project/<slug>, /lab/fable/post/<slug>). Each prototype is a full home page in its own
    folder; the bar at the bottom switches between them (keys 1 to 4). */
 export function Lab() {
   const { id } = useParams();

@@ -9,7 +9,8 @@ import './styles/tweaks.css';
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <HashRouter>
     <Routes>
-      <Route path="/lab/:id?" element={<Lab />} />
+      <Route path="/lab" element={<Lab />} />
+      <Route path="/lab/:id/*" element={<Lab />} />
       <Route
         path="*"
         element={
