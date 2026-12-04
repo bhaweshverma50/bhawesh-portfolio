@@ -7,6 +7,7 @@ const VIEWS: Record<PrototypeId, LazyExoticComponent<ComponentType>> = {
   ascii: lazy(() => import('./ascii')),
   type: lazy(() => import('./type')),
   merge: lazy(() => import('./merge')),
+  fable: lazy(() => import('./fable')),
 };
 
 /* Tab title per prototype: the page's name while you're here, a line in the
@@ -15,6 +16,7 @@ const TITLES: Record<PrototypeId, { here: string; away: string }> = {
   ascii: { here: 'bhawesh verma.txt', away: 'printer idle, waiting for you' },
   type: { here: 'Bhawesh Verma', away: 'the type stopped moving' },
   merge: { here: 'bhawesh verma', away: 'print paused, come back' },
+  fable: { here: 'Bhawesh Verma', away: 'still here when you are' },
 };
 
 function useTabTitle(id: PrototypeId | undefined) {
@@ -46,7 +48,7 @@ function useTabTitle(id: PrototypeId | undefined) {
 }
 
 /* Prototype lab: /#/lab/<id>. Each prototype is a full home page in its own
-   folder; the bar at the bottom switches between them (keys 1 to 3). */
+   folder; the bar at the bottom switches between them (keys 1 to 4). */
 export function Lab() {
   const { id } = useParams();
   const nav = useNavigate();
