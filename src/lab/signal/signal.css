@@ -95,9 +95,6 @@ html.p-signal-on, html.p-signal-on body { background: #101112; cursor: auto; }
 
 /* real media, one hairline, matted into graphite */
 .p-signal .sg-mat { margin-top: 22px; padding: 14px; background: #161718; outline: 1px solid rgba(236, 232, 222, 0.34); max-width: 640px; }
-.p-signal .sg-mat a { display: block; }
-.p-signal .sg-mat img { display: block; width: 100%; height: auto; max-height: 64vh; object-fit: contain; margin: 0 auto; }
-.p-signal .sg-mat.sg-portrait { max-width: 300px; }
 .p-signal .sg-mat.sg-portrait img { width: auto; max-width: 100%; }
 
 .p-signal .sg-legend { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--dim); padding-top: 6px; }
@@ -153,3 +150,7 @@ html.p-signal-on, html.p-signal-on body { background: #101112; cursor: auto; }
 }
 
 .p-signal .sg-probe { position: absolute; left: 0; width: 1px; top: 0; height: 2px; pointer-events: none; visibility: hidden; }
+
+.p-signal .sg-src { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.p-signal .sg-mat { position: relative; }
+.p-signal .sg-etch { display: block; width: 100%; height: auto; max-height: 64vh; margin: 0 auto; background: #161718; }

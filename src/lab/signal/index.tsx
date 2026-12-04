@@ -1,7 +1,8 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ME, CHAPTERS, WORK, POSTS_LIST, type LabProject } from '../content';
 import { SITE } from '../../config/site';
 import { createPlate, type PlateState } from './plate';
+import { createEtch, lens as sharedLens, tickEtch } from './etch';
 import './signal.css';
 
 /* Seven wavelengths, the only colour on the page. Sodium (589) is reserved for contact. */
@@ -29,6 +30,85 @@ function Row({ id, color, form, children }: { id?: string; color: string; form: 
       <i className="sg-probe" aria-hidden="true" />
       {children}
     </section>
+  );
+}
+
+
+/* A project plate: real media (or a word) etched as scanlines; the lens reveals the real image. */
+function EtchPlate({ src, text, sub, label }: { src?: string; text?: string; sub?: string; label: string }) {
+  const fig = useRef<HTMLElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const im = useRef<HTMLImageElement>(null);
+  const [ratio, setRatio] = useState(src ? 0 : 2);
+
+  useEffect(() => {
+    const canvas = cv.current!;
+    let dead = false;
+    let etch: ReturnType<typeof createEtch> = null;
+    const start = (source: HTMLImageElement | HTMLCanvasElement, animated: boolean) => {
+      if (dead) return;
+      etch = createEtch(canvas, source, animated);
+    };
+    if (src) {
+      const img = im.current!;
+      const go = () => {
+        if (dead || !img.naturalWidth) return;
+        setRatio(img.naturalWidth / img.naturalHeight);
+        fig.current?.classList.toggle('sg-portrait', img.naturalHeight > img.naturalWidth);
+        requestAnimationFrame(() => start(img, /\.gif$/i.test(src)));
+      };
+      if (img.complete) go();
+      else img.addEventListener('load', go, { once: true });
+    } else if (text) {
+      const draw = async () => {
+        try { await document.fonts.load('700 200px "Schibsted Grotesk"'); } catch { /* fallback font */ }
+        if (dead) return;
+        const c = document.createElement('canvas');
+        c.width = 1200; c.height = 600;
+        const g = c.getContext('2d')!;
+        g.fillStyle = '#000'; g.fillRect(0, 0, 1200, 600);
+        g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+        const fit = (s: string, max: number, w: number) => {
+          let f = max;
+          g.font = `700 ${f}px "Schibsted Grotesk", system-ui, sans-serif`;
+          while (g.measureText(s).width > w && f > 24) { f -= 6; g.font = `700 ${f}px "Schibsted Grotesk", system-ui, sans-serif`; }
+          return f;
+        };
+        if (sub) {
+          const f = fit(text, 330, 1040);
+          g.fillText(text, 80, 330);
+          const f2 = Math.min(64, fit(sub, 64, 1040));
+          g.font = `600 ${f2}px "Schibsted Grotesk", system-ui, sans-serif`;
+          g.fillText(sub, 84, 330 + f2 + 56);
+          void f;
+        } else {
+          const words = text.split(' ');
+          const lines = words.length > 2 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : words.length === 2 ? words : [text];
+          const f = Math.min(...lines.map((l) => fit(l, lines.length > 1 ? 230 : 300, 1040)));
+          g.font = `700 ${f}px "Schibsted Grotesk", system-ui, sans-serif`;
+          const total = lines.length * f * 0.98;
+          lines.forEach((l, i) => g.fillText(l, 80, 300 - total / 2 + f * 0.8 + i * f * 0.98));
+        }
+        start(c, false);
+      };
+      draw();
+    }
+    return () => {
+      dead = true;
+      etch?.destroy();
+    };
+  }, [src, text, sub]);
+
+  return (
+    <figure className="sg-mat" ref={fig} style={ratio && ratio < 1 ? { maxWidth: `min(300px, calc(64vh * ${ratio} + 28px))` } : undefined}>
+      {src && <img ref={im} className="sg-src" src={src} alt={label} />}
+      <canvas
+        ref={cv}
+        className="sg-etch"
+        style={{ aspectRatio: ratio || 1.6 }}
+        {...(src || sub ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+      />
+    </figure>
   );
 }
 
@@ -102,6 +182,8 @@ export default function Signal() {
           prog = 0.1;
           setLens();
           plate.draw(s);
+          sharedLens.x = s.mouseX; sharedLens.y = s.mouseY; sharedLens.r = s.lens * 0.85; sharedLens.amp = s.amp;
+          tickEtch();
         };
         still();
         addEventListener('resize', still);
@@ -159,6 +241,8 @@ export default function Signal() {
           s.time = clock;
           setLens();
           plate.draw(s);
+          sharedLens.x = s.mouseX; sharedLens.y = s.mouseY; sharedLens.r = s.lens * 0.85; sharedLens.amp = s.amp;
+          tickEtch();
         };
         const start = () => {
           if (!raf) {
@@ -252,13 +336,12 @@ export default function Signal() {
           </div>
         </Row>
         {WORK.map((w, i) => {
-          const href = w.page ? `#${w.page}` : w.link?.url ?? w.repo;
           return (
             <Row key={w.slug} color={WORK_HUES[i]} form={workForm(w)}>
               <div className="sg-lc">
                 <h3 className="sg-h3">{w.name}</h3>
                 <p className="sg-dim">{w.year}. {w.stack.join(', ')}</p>
-                {w.fact && (
+                {w.fact && w.media && (
                   <p className="sg-fact">
                     <b>{w.fact[0]}</b>
                     <span>{w.fact[1]}</span>
@@ -267,12 +350,12 @@ export default function Signal() {
               </div>
               <div className="sg-cell">
                 <p className="sg-rt">{w.line}</p>
-                {w.media && (
-                  <figure className="sg-mat">
-                    <a href={href} {...(href?.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} tabIndex={-1} aria-label={`${w.name}`}>
-                      <img onLoad={(e) => e.currentTarget.closest('figure')?.classList.toggle('sg-portrait', e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)} src={w.media} alt={`${w.name}, in use`} loading="lazy" />
-                    </a>
-                  </figure>
+                {w.media ? (
+                  <EtchPlate src={w.media} label={`${w.name}, in use`} />
+                ) : w.fact ? (
+                  <EtchPlate text={w.fact[0]} sub={w.fact[1]} label={`${w.fact[0]}, ${w.fact[1]}`} />
+                ) : (
+                  <EtchPlate text={w.name} label={w.name} />
                 )}
                 <p className="sg-links">
                   {w.link && <a href={w.link.url} target="_blank" rel="noreferrer">{w.link.label}</a>}
