@@ -1,64 +1,41 @@
-# Bhawesh — Portfolio (React + TypeScript)
+# bhawesh.dev
 
-A port of the hand-built portfolio to **Vite + React 18 + TypeScript**. The visual
-design is unchanged (the original hand-written CSS is reused verbatim); all behaviour —
-custom cursor, WebGL-ish hero, page-transition wipe, scroll reveals, and the Tweaks
-panel — is implemented as typed React components and hooks.
+Portfolio of Bhawesh Verma. Vite + React 18 + TypeScript, hash routes, one
+WebGL2 stage drawn on demand. The idea: letters are the only material, and
+distance decides what they are.
 
-## Quick start
+## Run
 
 ```bash
 npm install
-npm run dev        # local dev server (http://localhost:5173) with HMR
+npm run dev        # http://localhost:5173
+npm test           # unit tests (Vitest)
+npm run build      # typecheck + production build to dist/
+npx playwright test  # e2e smoke against the production build (uses system Chrome)
 ```
 
-## Scripts
+## Where things live
 
-| Command | What it does |
+| Path | What |
 | --- | --- |
-| `npm run dev` | Start the Vite dev server with hot reload |
-| `npm run build` | Type-check and build the production bundle to `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Type-check without emitting |
-| `npm test` | Run unit + component tests (Vitest + Testing Library) |
-| `npm run test:watch` | Vitest in watch mode |
-| `npm run test:e2e` | Run Playwright end-to-end smoke tests (builds + previews first) |
-| `npm run test:e2e:install` | Download the Chromium browser for Playwright (first run only) |
+| `src/site/` | The site: router (`index.tsx`), home, pages, contact form, WebGL stage (`stage.ts`, `gl.ts`, `type.ts`) |
+| `src/site/data/content.ts` | All copy and project facts shown on the site |
+| `src/site/data/assets*.ts` | Media manifests (screenshots, videos, posters) per project |
+| `public/media/` | Project screenshots and clips |
+| `content/posts/*.md` | Writing; `npm run posts` turns them into `src/data/posts.generated.ts` |
+| `src/data/projects.ts` | Long-form project copy used on case-study pages |
+| `scripts/brand/` | Source for the favicon set and share image (`node scripts/brand/render.mjs`) |
+| `api/contact.ts` | Contact form endpoint (Brevo; needs `BREVO_API_KEY`) |
+| `server.mjs` | Zero-dependency production server (static, gzip, byte ranges for video, contact API) |
 
-## Configure your details
+Routes: `/#/`, `/#/work`, `/#/project/<slug>`, `/#/writing`, `/#/post/<slug>`, `/#/contact`.
 
-**Nothing is hardcoded in components** — all identity, copy, and data live in config/data files:
+## Deploy
 
-| File | What it holds |
-| --- | --- |
-| `src/config/site.ts` | Name, role, email, phone, location, résumé URL, and `SOCIALS` (GitHub/LinkedIn/X/…). **Blank socials are hidden** — no dead links. |
-| `src/data/content.ts` | All page copy: hero, about, facts, marquee, **experience**, **skills**, **education**, **awards**, and the work/blog/CTA/contact intros. |
-| `src/data/projects.ts` | Every project (title, tagline, stack, body, metrics, optional `repo`/`demo` links, `featured` flag). Order = display order; "next project" cycles automatically. |
-| `src/data/posts.ts` | Blog essays. **Empty by default** — add one and the "Writing" nav link + page appear automatically. |
-| `src/config/themes.ts` | Per-route accent colours. |
+Cloud Run, project `bhawesh-sites`, region `asia-southeast1`:
 
-Edit text/data in those files and the UI updates — no component changes needed.
-The **Download Résumé** button serves `public/Bhawesh-Verma-Resume.pdf` (swap the file or change `SITE.resumeUrl`).
-
-The absolute URLs (`canonical`, Open Graph, JSON-LD) in `index.html` point at the
-live deploy (`https://bhaweshv.vercel.app`). Update them if you add a custom domain.
-
-## Project structure
-
-```
-src/
-  config/      site + theme configuration
-  data/        projects, posts, marketing content
-  hooks/       useClock, useReveal, useScrollProgress, useHero, useMediaQuery
-  components/  Cursor, FxLayer, Nav, Overlays, Marquee, … + tweaks/
-  sections/    Hero, About, Featured, CTA (home)
-  pages/       Home, Work, Blog, Contact, ProjectDetail, PostDetail, NotFound
-  App.tsx      chrome + hash router + page-transition orchestration
+```bash
+gcloud run deploy bhawesh-portfolio --source . --project bhawesh-sites --region asia-southeast1
 ```
 
-## The Tweaks panel
-
-Open it with the floating **Tweaks** dial (bottom-right), the footer link, or
-**Shift + T**. Choices persist to `localStorage`. Because it's a normal bundled
-React component now, it opens reliably whether you're on a dev server, a static
-host, or even `file://` — no runtime fetching of source.
+The Dockerfile builds the site and runs `server.mjs`.
