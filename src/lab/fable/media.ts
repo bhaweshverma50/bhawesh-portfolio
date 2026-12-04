@@ -86,3 +86,29 @@ export function mediaFor(slug: string, narrow: boolean): MediaSet {
   const aspect = small.length && plan.narrowAspect ? plan.narrowAspect : first.w / first.h;
   return { shots, aspect };
 }
+
+/* Everything captured for one project, for its own page: recordings first,
+   then desktop screens, then phone screens. Double-density copies and the
+   two Fireglass captures that show other people's show artwork stay out. */
+const SKIP = /-2x\.webp$|poster-portrait|tv-home-featured|fireglass\/home\.mp4/;
+
+export function galleryFor(slug: string): Shot[] {
+  const out: Shot[] = [];
+  const seen = new Set<string>();
+  const add = (s: Shot) => {
+    if (seen.has(s.src) || SKIP.test(s.src) || SKIP.test(s.mp4 ?? '')) return;
+    seen.add(s.src);
+    out.push(s);
+  };
+  for (const book of BOOKS) for (const key of [slug, ...(ALSO[slug] ?? [])]) {
+    const b = book[key];
+    if (!b) continue;
+    b.videos.forEach((v) => add({ kind: 'video', src: v.poster, mp4: v.mp4, webm: v.webm, w: v.w, h: v.h, label: tidy(v.label) }));
+    b.stills.forEach((x) => {
+      const hi = b.stills.find((y) => y.src === x.src.replace(/\.webp$/, '-2x.webp'));
+      add({ kind: 'still', src: x.src, src2x: hi?.src, w: x.w, h: x.h, label: tidy(x.label) });
+    });
+  }
+  const rank = (s: Shot) => (s.kind === 'video' ? 0 : 1) + (s.w < s.h ? 2 : 0);
+  return out.sort((a, b) => rank(a) - rank(b));
+}

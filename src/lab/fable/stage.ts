@@ -8,13 +8,16 @@
 import { Engine, hex, type FlightFrame, type RGB } from './gl';
 import { ATLAS_CHARS, FACE, buildAtlas, drawLockup, fieldFromCanvas, layoutLockup, rampFor, tileField, type Atlas, type Lettering } from './type';
 import type { Shot } from './media';
+import { dropVeil, veil, veilCanvas } from './veil';
 
-export interface StageProject { name: string; ink: string; shots: Shot[]; aspect: number }
+/** one picture frame on the page */
+export interface PlateSpec { name: string; ink: string; shots: Shot[]; aspect: number; /** resolve once, then stay a plain picture */ once?: boolean }
 export interface StageOpts {
   narrow: boolean;
   colors: { bone: string; ink: string; ultra: string; verm: string };
-  projects: StageProject[];
-  words: { name: string[]; inside: string[]; deeper: string[]; close: string[]; mail: string[] };
+  plates: PlateSpec[];
+  /** only the home page has the flights */
+  words?: { name: string[]; inside: string[]; deeper: string[]; close: string[]; mail: string[] };
   email: string;
 }
 
@@ -133,8 +136,8 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       w: 0, h: 0, name: null, src: null, k: 1, build: 0, rect: [0, 0, 1, 1], T: [0, 0], r0: 1, s1: 1, s2: 1, zA: 1, zB: 1, zEnd: 1, sig: '', seen: false,
     };
   };
-  const hero = mkScene('.f-hero', o.words.name);
-  const close = mkScene('.f-close', o.words.close);
+  const hero = o.words ? mkScene('.f-hero', o.words.name) : null;
+  const close = o.words ? mkScene('.f-close', o.words.close) : null;
 
   function buildScene(sc: Scene, inner1: Lettering, inner2: Lettering | null) {
     if (!engine) return;
@@ -149,7 +152,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const padB = parseFloat(cs.paddingBottom);
     const availW = w - padL - padR;
     const gap = o.narrow ? 22 : 36;
-    const availH = Math.max(110, h - padT - padB - sc.copy.offsetHeight - gap);
+    // the copy's own height, not the height it may be stretched to
+    sc.copy.style.flex = '0 0 auto';
+    const copyH = sc.copy.offsetHeight;
+    sc.copy.style.flex = '';
+    const availH = Math.max(110, h - padT - padB - copyH - gap);
     const TEX = phone ? 1024 : 2048;
     const pad = Math.round(TEX * 0.035);
     const innerW = TEX - pad * 2;
@@ -157,7 +164,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     let L = layoutLockup(sc.lines, innerW, { maxRatio: ratio, gap: 0.12 });
     if (o.narrow) {
       // phones are tall: let the lines stand up a little to use the height
-      const sy = clamp(ratio / (L.h / L.w), 1, 1.62);
+      const sy = clamp(ratio / (L.h / L.w), 1, 1.85);
       if (sy > 1.03) L = layoutLockup(sc.lines, innerW, { maxRatio: ratio, gap: 0.12, sy });
     }
     const cv = document.createElement('canvas');
@@ -272,9 +279,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const B = Math.log2(sc.zB);
     const E = Math.log2(sc.zEnd);
     // three legs, each easing into a held view: inside the name, inside a word, inside a year
-    const kE = heroEnd;
-    const kA = 0.31 * kE;
-    const kB = 0.65 * kE;
+    // the path section starts sliding up over the pin at heroEnd; the last leg of the
+    // flight is still on screen above it, and closes to ink as the section takes over
+    const kE = Math.min(1, heroEnd + 0.1);
+    const kA = 0.3 * kE;
+    const kB = 0.63 * kE;
     let lz: number;
     let rot: number;
     if (p < kA) {
@@ -314,7 +323,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       l2: [1 / p2, 1 / (p2 * a2), t2!.deep.x / t2!.w, t2!.deep.y / t2!.h],
       v1: base + (1 - base) * smooth(clamp(lz / 1.5)),
       v2: smooth(clamp((z * sc.s2 - 14) / 60)),
-      flood: smooth(clamp((p - (kE - 0.07)) / 0.07)),
+      flood: smooth(clamp((p - (kE - 0.05)) / 0.09)),
       intro,
       cell: 54 * Math.pow(3 / 54, Math.pow(intro, 0.8)) * dpr,
       ptr: [ptr.x * dpr, ptr.y * dpr, ptr.a * 0.83 * near],
@@ -471,13 +480,18 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     h = 0;
     seed: number;
 
-    constructor(el: HTMLElement, public pj: StageProject, i: number) {
+    once: boolean;
+    latched = false;
+    /** when it came into view: a picture never waits on the scroll to become itself */
+    seenAt = 0;
+
+    constructor(el: HTMLElement, public pj: PlateSpec, i: number) {
       this.el = el;
       this.cv = q<HTMLCanvasElement>('canvas.f-fx', el);
       this.ctx = this.cv.getContext('2d')!;
       this.img = el.querySelector('img.f-pm');
       this.vid = el.querySelector('video.f-pm');
-      const wrap = el.closest<HTMLElement>('.f-pj')!;
+      const wrap = el.closest<HTMLElement>('[data-plate-wrap]') ?? el.parentElement!;
       this.cap = wrap.querySelector('.f-cap');
       this.vbtn = wrap.querySelector('.f-vbtn');
       this.thumbs = qa<HTMLButtonElement>('.f-th', wrap);
@@ -486,7 +500,9 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       this.ramp = atlas ? rampFor(pj.name, atlas) : [0];
       this.ink = hex(pj.ink);
       this.seed = i * 7.31 + 1.7;
-      this.bind();
+      this.once = !!pj.once;
+      if (!this.once) this.bind();
+      else this.thumbs.forEach((b, k) => on(b, 'click', () => this.go(k)));
     }
 
     get shot(): Shot | undefined { return this.shots[this.idx]; }
@@ -625,7 +641,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       im.decoding = 'async';
       im.onload = () => {
         if (dead || !engine || this.shot !== s) return;
-        const W = Math.min(1024, im.naturalWidth);
+        const W = Math.min(this.once ? 512 : 1024, im.naturalWidth);
         const H = Math.round((W * im.naturalHeight) / im.naturalWidth);
         const c = document.createElement('canvas');
         c.width = W;
@@ -659,6 +675,9 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
           this.loadTex();
         }
         this.target = reduced ? 1 : clamp((vh * 0.99 - r.top) / (vh * 0.55));
+        const inView = r.bottom > 48 && r.top < vh - 48;
+        if (inView && !this.seenAt) this.seenAt = now;
+        else if (!inView && r.top >= vh - 48) this.seenAt = 0;
         const playable = r.top < vh * 0.82 && r.bottom > vh * 0.18;
         if (this.vid && this.shot?.kind === 'video' && !reduced) {
           if (playable && this.p > 0.99 && !this.paused && this.vid.paused) void this.vid.play().then(() => this.label()).catch(() => {});
@@ -668,9 +687,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
           }
         }
       }
-      if (!this.near) return false;
-      let want = this.failed ? 1 : this.has ? this.target : 0;
-      let busy = false;
+      if (!this.near || this.latched) return false;
+      // scroll resolves it; if the scroll stops short, it finishes on its own within a second
+      const floor = this.seenAt ? smooth(clamp((now - this.seenAt - 240) / 820)) : 0;
+      let want = this.failed ? 1 : this.has ? Math.max(this.target, floor) : 0;
+      let busy = this.seenAt > 0 && floor < 1;
       if (this.swap) {
         const OUT = 230;
         const IN = 560;
@@ -707,6 +728,12 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
         settleText(this.title);
       }
       this.rips = this.rips.filter((r) => now - r.t0 < r.life);
+      if (this.once && this.p >= 0.9995 && (this.has || this.failed)) {
+        // a gallery picture has arrived for good: hand its texture back
+        this.latched = true;
+        engine?.free(this.tex);
+        this.tex = null;
+      }
       const active = this.p < 0.9995 || this.rips.length > 0;
       if (active && this.vis) this.draw(now);
       else if (this.drawn) {
@@ -762,7 +789,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
   function typePlates() {
     qa<HTMLCanvasElement>('canvas.f-pm').forEach((cv) => {
       const fig = cv.closest<HTMLElement>('.f-plate')!;
-      const pj = o.projects[Number(fig.dataset.plate)];
+      const pj = o.plates[Number(fig.dataset.plate)];
       const W = 1400;
       const H = Math.round(W / pj.aspect);
       cv.width = W;
@@ -779,7 +806,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
 
   /* ---------- header, chapters, pins ---------- */
   const header = q<HTMLElement>('.f-hd');
-  const sections = qa<HTMLElement>('[data-tone]');
+  const sections = qa<HTMLElement>('main [data-tone]');
   const chapters = qa<HTMLElement>('.f-ch');
   const pathEl = root.querySelector<HTMLElement>('.f-path');
   let chHover = -1;
@@ -799,11 +826,17 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       const r = s.getBoundingClientRect();
       if (r.top <= hh * 0.6 && r.bottom > hh * 0.6) t = s.dataset.tone!;
     }
+    if (hero && reduced) {
+      // no flight: the opening is one still screen, and the header sits clear on it
+      const r = hero.pin.getBoundingClientRect();
+      if (r.top <= hh * 0.6 && r.bottom > hh * 0.6) t = 'clear';
+    }
     if (hero && !reduced) {
       const s = progress(hero, vh);
       if (s.vis && s.p >= 0) {
-        t = s.p < heroEnd ? 'clear' : 'ink';
-        hide = s.p > 0.02 && s.p < heroEnd;
+        const landed = Math.min(1, heroEnd + 0.14);
+        t = s.p < landed ? 'clear' : 'ink';
+        hide = s.p > 0.02 && s.p < landed;
         hero.stick.style.setProperty('--p', s.p.toFixed(4));
         hero.stick.toggleAttribute('data-away', s.p > 0.06);
       }
@@ -817,7 +850,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
           hide = p >= 0.3 && p < 0.9;
         }
         close.stick.style.setProperty('--p', p.toFixed(4));
-        close.stick.toggleAttribute("data-away", p < 0.6);
+        close.stick.toggleAttribute('data-away', p < 0.78);
       }
     }
     const next = `${t}${hide ? ' hide' : ''}`;
@@ -858,6 +891,36 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     off.push(() => io.disconnect());
   }
 
+  /* ---------- the page turn ---------- */
+  let turn: { dir: 1 | -1; t0: number; ink: RGB; then?: () => void } | null = null;
+  function drawTurn(p: number, ink: RGB) {
+    if (!engine || !atlas) return;
+    const cv = veilCanvas();
+    const dpr = dprLive();
+    const W = Math.round(innerWidth * dpr);
+    const H = Math.round(innerHeight * dpr);
+    if (cv.width !== W || cv.height !== H) {
+      cv.width = W;
+      cv.height = H;
+    }
+    engine.drawPlate(cv.getContext('2d')!, W, H, {
+      src: engine.blank, img: [0, 0, W, H], cell: (phone ? 15 : 24) * (1.5 - p * 0.5) * dpr, p, has: 0,
+      ramp: rampFor('BHAWESHVERMA', atlas), seed: 4.2, texel: 1, ink, deep: C.ink, paper: C.bone, rip: new Array(12).fill(0),
+    });
+  }
+  on(root, 'click', (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#/lab/fable"]');
+    if (!a || a.dataset.go || a.target === '_blank') return;
+    const href = a.getAttribute('href')!;
+    if (href === location.hash || reduced || !engine || !ready || turn) return;
+    e.preventDefault();
+    const ink = a.dataset.ink || o.colors.ultra;
+    veil.pending = { ink };
+    turn = { dir: -1, t0: performance.now(), ink: hex(ink), then: () => { location.hash = href.slice(1); } };
+    kick();
+  });
+
   /* ---------- fly in on a press, for anyone who would rather not scroll ---------- */
   let fly: { from: number; to: number; t0: number; ms: number } | null = null;
   const stopFly = () => { fly = null; };
@@ -872,6 +935,17 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       scrolled = true;
       if (k >= 1) fly = null;
       else more = true;
+    }
+    if (turn) {
+      const k = clamp((now - turn.t0) / (turn.dir < 0 ? 300 : 680));
+      drawTurn(turn.dir < 0 ? mix(1, 0.36, smooth(k)) : mix(0.36, 1, outCubic(k)), turn.ink);
+      more = true;
+      if (k >= 1) {
+        const done = turn;
+        turn = null;
+        if (done.dir > 0) dropVeil();
+        done.then?.();
+      }
     }
     if (intro < 1 && ready) {
       if (!introT0) introT0 = now;
@@ -1033,7 +1107,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     if (hero && pathEl) {
       const lap = -parseFloat(getComputedStyle(pathEl).marginTop) || 0;
       const span = hero.pin.offsetHeight - innerHeight;
-      heroEnd = span > 8 ? clamp(1 - lap / span + 0.045, 0.5, 1) : 1;
+      heroEnd = span > 8 ? clamp(1 - lap / span, 0.5, 1) : 1;
     }
     if (engine && ready && t1 && t2 && tm) {
       if (hero) buildScene(hero, t1, t2);
@@ -1063,9 +1137,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
           const f = tileField(lines, size);
           return { ...f, tex: engine!.fieldTexture(f, true) };
         };
-        t1 = mk(o.words.inside, 1024);
-        t2 = mk(o.words.deeper, 1024);
-        tm = mk(o.words.mail, 1024);
+        if (o.words) {
+          t1 = mk(o.words.inside, 1024);
+          t2 = mk(o.words.deeper, 1024);
+          tm = mk(o.words.mail, 1024);
+        }
         ready = true;
         root.dataset.gl = '1';
       } catch {
@@ -1075,10 +1151,17 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       }
     }
     typePlates();
-    plates = qa<HTMLElement>('.f-plate').map((el, i) => new Plate(el, o.projects[Number(el.dataset.plate)], i));
+    plates = qa<HTMLElement>('.f-plate').map((el, i) => new Plate(el, o.plates[Number(el.dataset.plate)], i));
     plates.forEach((p) => p.show());
     layout();
     root.dataset.ready = '1';
+    // arriving from another page of this site: resolve out of the type it left in
+    if (veil.pending && engine && ready && !reduced) {
+      turn = { dir: 1, t0: performance.now(), ink: hex(veil.pending.ink) };
+      veil.pending = null;
+      intro = 1;
+      kick();
+    } else dropVeil();
   };
 
   const face = `900 64px "${FACE}"`;
@@ -1100,6 +1183,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     clearTimeout(rz);
     off.forEach((f) => f());
     plates.forEach((p) => p.vid?.pause());
+    if (!veil.pending) dropVeil();
     engine?.dispose();
   };
 }
