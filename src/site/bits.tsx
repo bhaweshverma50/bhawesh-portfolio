@@ -118,6 +118,32 @@ export function projectLinks(w: SiteProject, opts: { study?: boolean } = {}): Re
   return out;
 }
 
+/** A project's one published fact, said as a sentence in the running text. The
+    figure is set wide and in the project's ink; it is a phrase, not a scoreboard. */
+export function Fact({ fact }: { fact?: [string, string] }) {
+  if (!fact) return null;
+  const [lead, rest] = fact;
+  // a bare word ("Live") needs a colon to join its clause; a figure reads straight on
+  const joiner = /\d/.test(lead) ? ' ' : ': ';
+  return (
+    <p className="f-pj-fact">
+      <strong>{lead}</strong>
+      {joiner}
+      {rest}.
+    </p>
+  );
+}
+
+/** The contact line, one sentence to a line where there is room: it never breaks inside "Write to me". */
+export function Says() {
+  const parts = (ME.contactLine.match(/[^.?!]+[.?!]+/g) ?? [ME.contactLine]).map((s) => s.trim());
+  return (
+    <p className="f-lead f-says">
+      {parts.map((s, i) => [i > 0 && ' ', <span key={s}>{s}</span>])}
+    </p>
+  );
+}
+
 /** A picture frame. The stage finds it by its index into the page's plate list. */
 export function Plate({ i, spec, label }: { i: number; spec: PlateSpec; label?: string }) {
   const first = spec.shots[0];
@@ -200,7 +226,7 @@ export function Foot() {
       <div className="f-wrap f-foot-in">
         <h2>Write to me</h2>
         <div className="f-foot-copy">
-          <p className="f-lead">{ME.contactLine}</p>
+          <Says />
           <Reach />
         </div>
         <Colophon />

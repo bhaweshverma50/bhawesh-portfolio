@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { ME } from './data/content';
-import { Colophon, Reach, Shell, Word, titled } from './bits';
+import { Colophon, Reach, Says, Shell, Word, titled } from './bits';
 
 type Phase = 'idle' | 'sending' | 'sent' | 'draft' | 'error';
 interface Errors { email?: string; message?: string }
@@ -121,7 +121,7 @@ export function ContactPage({ narrow }: { narrow: boolean }) {
           <h1>Write to me</h1>
           <div className="f-contact-grid">
             <div className="f-contact-say">
-              <p className="f-lead">{ME.contactLine}</p>
+              <Says />
               <Reach form={false} />
             </div>
             <ContactForm />

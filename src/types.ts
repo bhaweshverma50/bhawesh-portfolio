@@ -69,3 +69,6 @@ export interface Post {
   /** prerendered, sanitized HTML body */
   html: string;
 }
+
+/** A post without its body: what lists and titles need. Bodies load with the reader. */
+export type PostMeta = Omit<Post, 'html'>;

@@ -3,7 +3,7 @@ title: "Mapping a million files in 30 seconds, in 60 MB of RAM"
 date: 2026-06-04
 tag: macOS
 summary: Building SpaceLens's treemap engine, and the four tricks that took it from a 2 GB memory blow-up to a fast, lazy, honest disk map.
-cover: /projects/spacelens/explorer.png
+cover: /media/spacelens/explorer.webp
 links:
   - { label: GitHub, url: https://github.com/bhaweshverma50/spacelens }
 ---
@@ -15,7 +15,7 @@ a few hundred lines of SwiftUI `Canvas`. The real problem is that a developer's
 Mac has **millions of files**, and the obvious data structure for "a treemap of
 the disk" melts your RAM before you draw a single tile.
 
-![Drilling into the SpaceLens treemap](/projects/spacelens/explorer-drilldown.gif "root to Downloads to one project, live")
+![The SpaceLens treemap drilled into one folder, each subfolder a colored tile sized by the space it uses](/media/spacelens/drilldown.webp "Drilling into the treemap: one level is loaded at a time")
 
 Here's what the first working version looked like, plus the four tricks that got
 it production-grade.

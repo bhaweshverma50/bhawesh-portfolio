@@ -58,11 +58,11 @@ describe('routes', () => {
     await waitFor(() => expect(h1()).toHaveTextContent('Writing'));
   });
 
-  it('a post opens in the reader', () => {
+  it('a post opens in the reader, and its body arrives on its own', async () => {
     const post = POSTS[POST_ORDER[0]];
     const { container } = at(`/post/${post.slug}`);
     expect(h1()).toHaveTextContent(post.title);
-    expect(container.querySelector('.f-prose')?.innerHTML.length).toBeGreaterThan(200);
+    await waitFor(() => expect(container.querySelector('.f-prose:not(.f-prose-wait)')?.innerHTML.length).toBeGreaterThan(200));
     expect(document.title).toBe(`${post.title} | ${ME.name}`);
   });
 

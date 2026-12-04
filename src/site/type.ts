@@ -15,17 +15,66 @@ const STRETCH = [
 
 type Ctx = CanvasRenderingContext2D;
 
+/* Canvas text only reaches the width axis through `fontStretch`, which Safari
+   does not have. For it, index.html declares the same font file again under one
+   family name per width (each pinned with a single font-stretch value), so the
+   width can be chosen by family instead. Safari also reports the advance box
+   where the ink box is asked for, so there the ink is measured from pixels. */
+const NATIVE = typeof CanvasRenderingContext2D !== 'undefined' && 'fontStretch' in CanvasRenderingContext2D.prototype;
+const ALIAS: Record<string, string> = {
+  'extra-condensed': 'Archivo W62',
+  condensed: 'Archivo W75',
+  'semi-condensed': 'Archivo W87',
+  normal: FACE,
+  'semi-expanded': 'Archivo W112',
+  expanded: 'Archivo W125',
+};
+/** every family the canvas may ask for; all must be loaded before any type is set */
+export const FACES: string[] = NATIVE ? [FACE] : [...new Set(Object.values(ALIAS))];
+
 function setFont(ctx: Ctx, px: number, weight: number, stretch: string) {
-  ctx.font = `${weight} ${px}px "${FACE}", "Arial Black", sans-serif`;
-  if ('fontStretch' in ctx) ctx.fontStretch = stretch as CanvasFontStretch;
+  if (NATIVE) {
+    ctx.font = `${weight} ${px}px "${FACE}", "Arial Black", sans-serif`;
+    ctx.fontStretch = stretch as CanvasFontStretch;
+  } else ctx.font = `${weight} ${px}px "${ALIAS[stretch] ?? FACE}", "Arial Black", sans-serif`;
 }
 
 interface Row { text: string; stretch: string; sx: number; left: number }
 export interface Lockup { rows: Row[]; F: number; cap: number; gap: number; w: number; h: number; weight: number; sy: number }
 
+const inkCache = new Map<string, { w: number; left: number }>();
+let scratch: Ctx | null = null;
+/** Ink width and how far the ink starts left of the origin, for the font currently set on `ctx`. */
 function inkWidth(ctx: Ctx, text: string) {
   const m = ctx.measureText(text);
-  return { w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, left: m.actualBoundingBoxLeft };
+  if (NATIVE) return { w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, left: m.actualBoundingBoxLeft };
+  const key = `${ctx.font}|${text}`;
+  const hit = inkCache.get(key);
+  if (hit) return hit;
+  const px = parseFloat(/(\d+(?:\.\d+)?)px/.exec(ctx.font)?.[1] ?? '100');
+  const pad = Math.ceil(px * 0.3);
+  const W = Math.ceil(m.width + pad * 2);
+  const H = Math.ceil(px * 1.5);
+  scratch ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true }) as Ctx;
+  scratch.canvas.width = W;
+  scratch.canvas.height = H;
+  scratch.font = ctx.font;
+  scratch.textBaseline = 'alphabetic';
+  scratch.fillText(text, pad, Math.round(px * 1.1));
+  const d = scratch.getImageData(0, 0, W, H).data;
+  let l = W, r = -1;
+  for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y += 2) {
+      if (d[(y * W + x) * 4 + 3] > 24) {
+        if (x < l) l = x;
+        r = x;
+        break;
+      }
+    }
+  }
+  const out = r < 0 ? { w: m.width, left: 0 } : { w: r - l + 1, left: pad - l };
+  inkCache.set(key, out);
+  return out;
 }
 
 /** Lay lines out to one width `w`. Returns sizes in the same unit as `w`. */
@@ -85,7 +134,7 @@ export function letterEdges(L: Lockup, row: number): number[] {
   for (let i = 0; i < r.text.length; i++) {
     if (r.text[i] === ' ') continue;
     const before = ctx.measureText(r.text.slice(0, i)).width;
-    out.push((r.left + before - ctx.measureText(r.text[i]).actualBoundingBoxLeft) * r.sx);
+    out.push((r.left + before - inkWidth(ctx, r.text[i]).left) * r.sx);
   }
   return out;
 }

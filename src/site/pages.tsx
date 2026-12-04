@@ -1,8 +1,8 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ME, WORK } from './data/content';
 import { PROJECTS } from '../data/projects';
-import { POSTS, POST_ORDER } from '../data/posts';
-import { Foot, Plate, PlateBar, R, Shell, Word, inkFor, neighbours, projectLinks, titled } from './bits';
+import { POSTS, POST_ORDER, loadPostBody } from '../data/posts';
+import { Fact, Foot, Plate, PlateBar, R, Shell, Word, inkFor, neighbours, projectLinks, titled } from './bits';
 import { galleryFor, mediaFor, type Shot } from './media';
 import type { PlateSpec } from './stage';
 
@@ -81,12 +81,7 @@ export function ProjectPage({ slug, narrow }: { slug: string; narrow: boolean })
             <h1 data-settle>{w.name}</h1>
             <p className="f-proj-line">{w.line}</p>
             <div className="f-proj-side">
-              {w.fact && (
-                <p className="f-pj-fact">
-                  <strong>{w.fact[0]}</strong>
-                  <span>{w.fact[1]}</span>
-                </p>
-              )}
+              <Fact fact={w.fact} />
               <p className="f-pj-meta">
                 <span>{w.year}</span>
                 <span>{w.stack.join(', ')}</span>
@@ -111,16 +106,6 @@ export function ProjectPage({ slug, narrow }: { slug: string; narrow: boolean })
                 <ul>
                   {P.features.map((f) => <li key={f}>{f}</li>)}
                 </ul>
-                {P.metrics.length > 0 && (
-                  <dl>
-                    {P.metrics.map(([v, l]) => (
-                      <div key={v + l}>
-                        <dt>{v}</dt>
-                        <dd>{l}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
               </div>
             </div>
           )}
@@ -191,7 +176,21 @@ function prose(html: string) {
 
 export function PostPage({ slug, narrow }: { slug: string; narrow: boolean }) {
   const post = POSTS[slug];
-  const html = useMemo(() => prose(post.html), [post]);
+  // the body is its own module, fetched when the post is opened
+  const [body, setBody] = useState<{ slug: string; html: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let on = true;
+    setFailed(false);
+    loadPostBody(slug).then(
+      (html) => on && setBody({ slug, html: prose(html) }),
+      () => on && setFailed(true),
+    );
+    return () => {
+      on = false;
+    };
+  }, [slug]);
+  const html = body?.slug === slug ? body.html : null;
   const i = ALL_POSTS.findIndex((p) => p.slug === slug);
   const next = ALL_POSTS[(i + 1) % ALL_POSTS.length];
   const about = WORK.find((w) => w.writeup && R.post(w.writeup) === R.post(slug));
@@ -212,7 +211,13 @@ export function PostPage({ slug, narrow }: { slug: string; narrow: boolean }) {
             <p>{ME.name}</p>
             {about && <p><a href={R.project(about.slug)} data-ink={inkFor(about.slug)}><Word>{`The project: ${about.name}`}</Word></a></p>}
           </aside>
-          <div className="f-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          {html ? (
+            <div className="f-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          ) : (
+            <div className="f-prose f-prose-wait" aria-busy={!failed}>
+              {failed && <p>This post did not load. Check your connection and <a href={R.post(slug)} onClick={() => location.reload()}>load it again</a>.</p>}
+            </div>
+          )}
           {post.links && post.links.length > 0 && (
             <p className="f-post-links">
               {post.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer"><Word>{l.label}</Word></a>)}

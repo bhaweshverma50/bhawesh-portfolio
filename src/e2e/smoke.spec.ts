@@ -75,8 +75,9 @@ test('contact has the form, the address and the résumé', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('no page scrolls sideways on a phone', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test('no page scrolls sideways on a phone', async ({ browser, browserName }) => {
+  // Firefox has no mobile emulation; the narrow viewport is what matters here
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...(browserName === 'firefox' ? {} : { isMobile: true }) });
   const page = await ctx.newPage();
   for (const path of ['/', '/#/work', '/#/project/callwright', '/#/writing', '/#/contact']) {
     await page.goto(path);

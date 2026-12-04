@@ -42,6 +42,13 @@
     font-style: normal;
     font-display: block;
   }
+  /* The same file under one family per width: Safari's canvas has no width axis
+     control, so the lockups there pick a width by family name (src/site/type.ts). */
+  @font-face { font-family: 'Archivo W62'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62%; }
+  @font-face { font-family: 'Archivo W75'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 75%; }
+  @font-face { font-family: 'Archivo W87'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 87.5%; }
+  @font-face { font-family: 'Archivo W112'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 112.5%; }
+  @font-face { font-family: 'Archivo W125'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 125%; }
   html { background: #2431e8; }
   body { margin: 0; }
 </style>

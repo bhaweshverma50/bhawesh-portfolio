@@ -6,7 +6,7 @@
    - type in the DOM: names that settle from their own letters, words that widen in focus */
 
 import { Engine, hex, type FlightFrame, type RGB } from './gl';
-import { ATLAS_CHARS, FACE, buildAtlas, drawLockup, fieldFromCanvas, layoutLockup, letterEdges, rampFor, tileField, type Atlas, type Lettering } from './type';
+import { ATLAS_CHARS, FACES, buildAtlas, drawLockup, fieldFromCanvas, layoutLockup, letterEdges, rampFor, tileField, type Atlas, type Lettering } from './type';
 import type { Shot } from './media';
 import { dropVeil, veil, veilCanvas } from './veil';
 
@@ -164,7 +164,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     let L = layoutLockup(sc.lines, innerW, { maxRatio: ratio, gap: 0.12 });
     if (o.narrow) {
       // phones are tall: let the lines stand up a little to use the height
-      const sy = clamp(ratio / (L.h / L.w), 1, 1.85);
+      const sy = clamp(ratio / (L.h / L.w), 1, 2.5);
       if (sy > 1.03) L = layoutLockup(sc.lines, innerW, { maxRatio: ratio, gap: 0.12, sy });
     }
     const cv = document.createElement('canvas');
@@ -285,12 +285,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const B = Math.log2(sc.zB);
     const E = Math.log2(sc.zEnd);
     // three legs, each easing into a held view: inside the name, inside a word, inside a year
-    // The path section starts sliding up over the pin at heroEnd; the last leg of the
-    // flight is still on screen above it, and closes to ink as the section takes over.
     // A straight push in: scale only, no roll, each leg easing at its two ends.
-    const kE = Math.min(1, heroEnd + 0.1);
-    const kA = 0.3 * kE;
-    const kB = 0.63 * kE;
+    // The first two legs are done before the path section starts sliding up over
+    // the pin (heroEnd); the last one keeps going above it until it is covered.
+    const kA = 0.44 * heroEnd;
+    const kB = 0.92 * heroEnd;
     const rot = 0;
     let lz: number;
     if (p < kA) {
@@ -300,7 +299,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       const t = (p - kA) / (kB - kA);
       lz = A + (B - A) * (0.42 * t + 0.58 * smooth(t));
     } else {
-      const t = clamp((p - kB) / (kE - kB));
+      const t = clamp((p - kB) / (1 - kB));
       lz = B + (E - B) * (0.4 * t + 0.6 * t * t);
     }
     const z = Math.pow(2, lz);
@@ -328,7 +327,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       l2: [1 / p2, 1 / (p2 * a2), t2!.deep.x / t2!.w, t2!.deep.y / t2!.h],
       v1: base + (1 - base) * smooth(clamp(lz / 1.5)),
       v2: smooth(clamp((z * sc.s2 - 14) / 60)),
-      flood: smooth(clamp((p - (kE - 0.05)) / 0.09)),
+      flood: smooth(clamp((p - 0.93) / 0.07)),
       intro,
       cell: 54 * Math.pow(3 / 54, Math.pow(intro, 0.8)) * dpr,
       ptr: [ptr.x * dpr, ptr.y * dpr, ptr.a * 0.83 * near],
@@ -427,8 +426,16 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
      The real text never changes while this runs, so the layout cannot move:
      it is only painted clear, and each of its lines is replayed in an
      absolutely placed copy that shuffles its own letters and locks them in
-     reading order. Lines are fixed up front, so nothing re-wraps either. */
+     reading order. Lines are fixed up front, so nothing re-wraps either.
+     The copies are placed from layout offsets inside the heading, never from
+     viewport rectangles: on iOS Safari the rectangle of a text range and the
+     rectangle of its element can disagree while a page is still settling, which
+     left a copy drawn well below a heading that had been painted clear. Range
+     rectangles are used only against each other (line to line). If the place
+     does not come out inside the heading, or the run is cut short for any
+     reason, the real text simply stays visible. */
   const settling = new WeakMap<HTMLElement, () => void>();
+  const running = new Set<() => void>();
   function settleText(node: HTMLElement, to?: string, ms = 520) {
     settling.get(node)?.();
     if (to !== undefined && node.textContent !== to) node.textContent = to;
@@ -437,29 +444,42 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const pool = [...new Set(final.replace(/[^\p{L}\p{N}]/gu, ''))];
     if (reduced || !pool.length || !text || text.nodeType !== 3 || !document.createRange) return;
     let host: HTMLElement = node;
-    while (getComputedStyle(host).display.startsWith('inline') && host.parentElement) host = host.parentElement;
+    while (getComputedStyle(host).display === 'inline' && host.parentElement) host = host.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    const hr = host.getBoundingClientRect();
-    if (!hr.width) return;
+    if (!host.offsetWidth) return;
+    // where the text begins, measured by layout from the host itself
+    const mark = document.createElement('span');
+    node.insertBefore(mark, text);
+    const x0 = mark.offsetLeft;
+    const y0 = mark.offsetTop;
+    const anchored = mark.offsetParent === host;
+    mark.remove();
+    if (!anchored) return;
     // where each line of the finished text starts and what it holds
     const range = document.createRange();
     const lines: { from: number; to: number; x: number; y: number; w: number }[] = [];
     let lastTop = -1e9;
+    let first: DOMRect | null = null;
+    let lineLeft = 0;
     for (let i = 0; i < final.length; i++) {
       if (/\s/.test(final[i])) continue;
       range.setStart(text, i);
       range.setEnd(text, i + 1);
       const r = range.getBoundingClientRect();
+      first ??= r;
       if (Math.abs(r.top - lastTop) > r.height * 0.5) {
-        lines.push({ from: i, to: i + 1, x: r.left - hr.left - host.clientLeft, y: r.top - hr.top - host.clientTop, w: r.width });
+        lines.push({ from: i, to: i + 1, x: x0 + (r.left - first.left), y: y0 + (r.top - first.top), w: r.width });
         lastTop = r.top;
+        lineLeft = r.left;
       } else {
         const l = lines[lines.length - 1];
         l.to = i + 1;
-        l.w = r.right - hr.left - host.clientLeft - l.x;
+        l.w = r.right - lineLeft;
       }
     }
-    if (!lines.length) return;
+    // every copy must land inside the heading it replaces; otherwise leave the heading alone
+    const tall = host.offsetHeight;
+    if (!lines.length || lines.some((l) => l.y < -tall || l.y > tall || l.x < -4 || l.x > host.offsetWidth)) return;
     const lh = getComputedStyle(node).lineHeight;
     const spans = lines.map((l) => {
       const sp = document.createElement('span');
@@ -470,18 +490,24 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     });
     node.style.setProperty('-webkit-text-fill-color', 'transparent');
     let timer = 0;
+    let guard = 0;
     let over = false;
     const end = () => {
       if (over) return;
       over = true;
       clearTimeout(timer);
+      clearTimeout(guard);
       spans.forEach((sp) => sp.remove());
       node.style.removeProperty('-webkit-text-fill-color');
       settling.delete(node);
+      running.delete(end);
     };
     settling.set(node, end);
+    running.add(end);
     const t0 = performance.now();
     const dur = ms + final.length * 9;
+    // whatever happens to the timers, the real text is back shortly after the run should have ended
+    guard = window.setTimeout(end, dur + 700);
     const step = () => {
       if (dead || over) return end();
       const k = clamp((performance.now() - t0) / dur);
@@ -542,6 +568,8 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     /** already on screen when the stage arrived: it has been seen as a picture, so it stays one */
     instant = false;
     started = false;
+    playable = false;
+    asked = false;
 
     constructor(el: HTMLElement, public pj: PlateSpec, i: number) {
       this.el = el;
@@ -746,13 +774,10 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
           this.seenAt = 0;
           this.instant = false;
         }
-        const playable = r.top < vh * 0.82 && r.bottom > vh * 0.18;
-        if (this.vid && this.shot?.kind === 'video' && !reduced) {
-          if (playable && this.p > 0.99 && !this.paused && this.vid.paused) void this.vid.play().then(() => this.label()).catch(() => {});
-          else if (!playable && !this.vid.paused) {
-            this.vid.pause();
-            this.label();
-          }
+        this.playable = r.top < vh * 0.82 && r.bottom > vh * 0.18;
+        if (this.vid && !this.playable && !this.vid.paused) {
+          this.vid.pause();
+          this.label();
         }
       }
       if (!this.near || this.latched) return false;
@@ -790,6 +815,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       } else {
         const max = dt / 640;
         this.p += clamp(want - this.p, -max * 1.8, max);
+      }
+      // a recording starts as soon as its picture has arrived, wherever the scroll stopped
+      if (this.vid && this.playable && this.p > 0.99 && !this.paused && this.vid.paused && this.shot?.kind === 'video' && !reduced && !this.asked) {
+        this.asked = true;
+        void this.vid.play().then(() => this.label()).catch(() => {}).finally(() => { this.asked = false; });
       }
       if (!this.said && this.p > 0.3 && this.title) {
         this.said = true;
@@ -902,7 +932,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     if (hero && !reduced) {
       const s = progress(hero, vh);
       if (s.vis && s.p >= 0) {
-        const landed = Math.min(1, heroEnd + 0.14);
+        const landed = 0.985;
         t = s.p < landed ? 'clear' : 'ink';
         hide = s.p > 0.02 && s.p < landed;
         hero.stick.style.setProperty('--p', s.p.toFixed(4));
@@ -1039,8 +1069,11 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
 
   /* ---------- wiring ---------- */
   on(window, 'scroll', () => { scrolled = true; kick(); }, { passive: true });
+  // a tab that is put away mid-run must not keep a heading painted clear
+  on(window, 'pagehide', () => running.forEach((end) => end()));
   on(document, 'visibilitychange', () => {
     if (document.hidden) {
+      running.forEach((end) => end());
       cancelAnimationFrame(raf);
       raf = 0;
       plates.forEach((p) => p.vid?.pause());
@@ -1232,12 +1265,12 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     } else dropVeil();
   };
 
-  const face = `900 64px "${FACE}"`;
   let tries = 0;
   const waitFace = () => {
     if (dead) return;
-    document.fonts.load(face).then((got) => {
-      if (got.length || ++tries > 24) start();
+    if (!document.fonts?.load) return void start();
+    Promise.all(FACES.map((f) => document.fonts.load(`900 64px "${f}"`))).then((got) => {
+      if (got.every((g) => g.length) || ++tries > 24) start();
       else window.setTimeout(waitFace, 120);
     }, start);
   };
@@ -1251,6 +1284,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     clearTimeout(rz);
     off.forEach((f) => f());
     plates.forEach((p) => p.vid?.pause());
+    running.forEach((end) => end());
     if (!veil.pending) dropVeil();
     engine?.dispose();
   };

@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import { CHAPTERS, ME, POSTS_LIST, WORK } from './data/content';
-import { Colophon, PlayMark, Plate, PlateBar, R, Reach, Shell, Word, inkFor, projectLinks, titled } from './bits';
+import { Colophon, Fact, PlayMark, Plate, PlateBar, R, Reach, Says, Shell, Word, inkFor, projectLinks, titled } from './bits';
 import { mediaFor } from './media';
 import type { PlateSpec } from './stage';
 
@@ -100,12 +100,7 @@ export function Home({ narrow }: { narrow: boolean }) {
                 <p className="f-pj-line">{w.line}</p>
               </div>
               <div className="f-pj-more">
-                {w.fact && (
-                  <p className="f-pj-fact">
-                    <strong>{w.fact[0]}</strong>
-                    <span>{w.fact[1]}</span>
-                  </p>
-                )}
+                <Fact fact={w.fact} />
                 <p className="f-pj-meta">
                   <span>{w.year}</span>
                   <span>{w.stack.join(', ')}</span>
@@ -157,7 +152,7 @@ export function Home({ narrow }: { narrow: boolean }) {
               <span>Write </span><span>to me</span>
             </h2>
             <div className="f-pin-copy f-close-copy">
-              <p className="f-lead">{ME.contactLine}</p>
+              <Says />
               <Reach />
               <Colophon />
             </div>

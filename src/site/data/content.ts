@@ -1,6 +1,5 @@
 import { PROJECTS } from '../../data/projects';
-import { POSTS } from '../../data/posts';
-import { GENERATED_ORDER } from '../../data/posts.generated';
+import { POSTS, POST_ORDER } from '../../data/posts';
 import { SITE, SOCIALS } from '../../config/site';
 
 /* All copy for the site. Founder-facing, every fact cleared by
@@ -118,7 +117,7 @@ export const WORK: SiteProject[] = [
     stack: ['FastAPI', 'Gemini', 'Flutter'],
     link: { label: 'Try it', url: 'https://validatyr.bhawesh.dev' },
     writeup: '/post/anatomy-of-a-verdict',
-    media: '/projects/validatyr/validation-flow.gif',
+    media: '/media/validatyr-app/report-score.webp',
     page: '/project/validatyr',
     fact: ['0 to 100', 'Opportunity Score in under a minute'],
   },
@@ -132,7 +131,7 @@ export const WORK: SiteProject[] = [
     repo: p('spacelens')?.repo,
     link: { label: 'Download', url: 'https://github.com/bhaweshverma50/spacelens/releases/latest' },
     writeup: '/post/mapping-a-million-files',
-    media: '/projects/spacelens/explorer-drilldown.gif',
+    media: '/media/spacelens/drilldown.webp',
     page: '/project/spacelens',
     fact: ['~30 s', 'to map a full disk'],
   },
@@ -145,7 +144,7 @@ export const WORK: SiteProject[] = [
     stack: ['Swift', 'AppKit'],
     repo: p('perch')?.repo,
     writeup: '/post/teaching-the-notch-to-talk',
-    media: '/projects/perch/hero.gif',
+    media: '/media/perch/poster-landscape.webp',
     page: '/project/perch',
   },
   {
@@ -178,4 +177,4 @@ export const WORK: SiteProject[] = [
   },
 ];
 
-export const POSTS_LIST = GENERATED_ORDER.map((s) => POSTS[s]).filter(Boolean).slice(0, 3);
+export const POSTS_LIST = POST_ORDER.map((s) => POSTS[s]).filter(Boolean).slice(0, 3);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mergePosts } from './merge';
-import { serializeGenerated } from './codegen';
+import { serializeBody, serializeGenerated, serializeIndex } from './codegen';
 import type { Post } from '../../types';
 
 const mk = (over: Partial<Post>): Post => ({
@@ -25,5 +25,16 @@ describe('serializeGenerated', () => {
     expect(out).toContain("import type { Post } from '../types'");
     expect(out).toContain('GENERATED_ORDER');
     expect(out).toContain('"slug": "a"');
+  });
+});
+
+describe('serializeIndex', () => {
+  it('lists every post without its body and points at one module per body', () => {
+    const out = serializeIndex({ a: mk({ slug: 'a', html: '<p>the body</p>' }) }, ['a']);
+    expect(out).toContain("import type { PostMeta } from '../types'");
+    expect(out).toContain('"slug": "a"');
+    expect(out).not.toContain('the body');
+    expect(out).toContain(`"a": () => import("./post-bodies/a.generated")`);
+    expect(serializeBody('<p>the body</p>')).toContain('export default "<p>the body</p>";');
   });
 });
