@@ -25,7 +25,7 @@ Visitors come from a shared link, usually on a phone first. They compare him wit
 
 ## Evidence on Hand
 - Projects with their own published facts: Validatyr, SpaceLens, Perch, Git Switch, Sanas Playground, Universal RAG Agent, GenAI Slackbots, Any Speak, Crawler AI (src/data/projects.ts), screenshots in public/projects/.
-- Newer projects cleared for the site (Dec 2026): Callwright (build, run and improve AI voice agents; live demo callwright-one.vercel.app), Fireglass (fast Apple TV style home screen for Fire TV plus a phone remote; public repo), the on-device call-insights SLM (a distilled 4B model that reaches 89% of a frontier reference on the quality judge, 7.6 s per call on an Apple M4 Pro; do not claim it ships in the Sanas app).
+- Newer projects cleared for the site (Dec 2026): Callwright (build, run and improve AI voice agents; live at callwright.bhawesh.dev), Fireglass (fast Apple TV style home screen for Fire TV plus a phone remote; public repo), the on-device call-insights SLM (a distilled 4B model that reaches 89% of a frontier reference on the quality judge, 7.6 s per call on an Apple M4 Pro; do not claim it ships in the Sanas app).
 - Career: USEReady (Nov 2021 to Nov 2023), Terawe (Jan 2024 to Feb 2025), Sanas AI (Feb 2025 to now). B.Tech CS, SVIST.
 - Must NOT appear: "millions of events" or similar scale claims, Kafka as a lead claim, internal Sanas codenames, MR numbers, colleague names, review counts or inbox-agent numbers, Speech Insights release details, "open to opportunities" wording.
 

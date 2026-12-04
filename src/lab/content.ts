@@ -104,7 +104,7 @@ export const WORK: LabProject[] = [
     year: '2026',
     kind: 'own',
     stack: ['TypeScript', 'Python', 'Voice AI'],
-    link: { label: 'Open the demo', url: 'https://callwright-one.vercel.app' },
+    link: { label: 'Open the demo', url: 'https://callwright.bhawesh.dev' },
     repo: 'https://github.com/bhaweshverma50/callwright',
   },
   {
