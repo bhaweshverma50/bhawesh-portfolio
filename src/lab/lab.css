@@ -1,3 +1,7 @@
+/* The old site hides the native cursor (body { cursor: none }) for its custom
+   ring, which the lab never mounts. Give the lab its real cursor back. */
+body:has(.lab-bar) { cursor: auto; }
+
 /* Lab switcher only. Neutral on purpose so it never reads as part of a prototype. */
 .lab-bar {
   position: fixed;
