@@ -1,6 +1,9 @@
 /* The old site hides the native cursor (body { cursor: none }) for its custom
    ring, which the lab never mounts. Give the lab its real cursor back. */
 body:has(.lab-bar) { cursor: auto; }
+/* Display type is a picture, not something to select: arrow, not the text I-beam.
+   :where() keeps specificity at zero so links and buttons keep their pointer. */
+:where(body:has(.lab-bar)) :where(h1, h2, h3, [aria-hidden='true']) { cursor: default; }
 
 /* Lab switcher only. Neutral on purpose so it never reads as part of a prototype. */
 .lab-bar {
