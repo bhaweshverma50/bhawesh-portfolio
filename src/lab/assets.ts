@@ -216,6 +216,174 @@ export const ASSETS: Record<string, { stills: { src: string; w: number; h: numbe
   "callwright": {
     "stills": [
       {
+        "src": "/lab/assets/callwright/app-agent-builder-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: agent builder"
+      },
+      {
+        "src": "/lab/assets/callwright/app-agent-builder-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: agent builder (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-agents-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: agents list"
+      },
+      {
+        "src": "/lab/assets/callwright/app-agents-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: agents list (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-call-detail-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: call detail"
+      },
+      {
+        "src": "/lab/assets/callwright/app-call-detail-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: call detail (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-call-live-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: live call transcript"
+      },
+      {
+        "src": "/lab/assets/callwright/app-call-live-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: live call transcript (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-calls-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: calls with live calls"
+      },
+      {
+        "src": "/lab/assets/callwright/app-calls-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: calls with live calls (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-dashboard-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: dashboard"
+      },
+      {
+        "src": "/lab/assets/callwright/app-dashboard-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: dashboard (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-dashboard-lower-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: dashboard, breakdowns"
+      },
+      {
+        "src": "/lab/assets/callwright/app-dashboard-lower-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: dashboard, breakdowns (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-flow-builder-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: flow builder"
+      },
+      {
+        "src": "/lab/assets/callwright/app-flow-builder-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: flow builder (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-issues-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: issues with drafted fixes"
+      },
+      {
+        "src": "/lab/assets/callwright/app-issues-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: issues with drafted fixes (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-quality-calibration-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: quality checks and calibration"
+      },
+      {
+        "src": "/lab/assets/callwright/app-quality-calibration-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: quality checks and calibration (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-review-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: review queue"
+      },
+      {
+        "src": "/lab/assets/callwright/app-review-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: review queue (2x)"
+      },
+      {
+        "src": "/lab/assets/callwright/app-simulations-desktop.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App: simulations"
+      },
+      {
+        "src": "/lab/assets/callwright/app-simulations-desktop-2x.webp",
+        "w": 2880,
+        "h": 1800,
+        "device": "desktop",
+        "label": "App: simulations (2x)"
+      },
+      {
         "src": "/lab/assets/callwright/enterprise-desktop.webp",
         "w": 1440,
         "h": 900,
@@ -343,6 +511,15 @@ export const ASSETS: Record<string, { stills: { src: string; w: number; h: numbe
       }
     ],
     "videos": [
+      {
+        "mp4": "/lab/assets/callwright/app-tour-desktop.mp4",
+        "webm": "/lab/assets/callwright/app-tour-desktop.webm",
+        "poster": "/lab/assets/callwright/app-tour-desktop-poster.webp",
+        "w": 1440,
+        "h": 900,
+        "device": "desktop",
+        "label": "App tour: dashboard, quality checks, flow builder"
+      },
       {
         "mp4": "/lab/assets/callwright/home-scroll-desktop.mp4",
         "webm": "/lab/assets/callwright/home-scroll-desktop.webm",
