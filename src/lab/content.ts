@@ -179,5 +179,6 @@ export const PROTOTYPES = [
   { id: 'dotmatrix', label: 'Dot matrix' },
   { id: 'ascii', label: 'ASCII' },
   { id: 'tape', label: 'Tape' },
+  { id: 'type', label: 'Kinetic type' },
 ] as const;
 export type PrototypeId = (typeof PROTOTYPES)[number]['id'];

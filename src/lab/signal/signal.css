@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap');
+
+html.p-signal-on, html.p-signal-on body { background: #101112; cursor: auto; }
+
+.p-signal {
+  --rail: 38%;
+  --bone: #ece8de;
+  --dim: #b0ab9f;
+  --hair: rgba(236, 232, 222, 0.18);
+  --gut: 32px;
+  position: relative;
+  min-height: 100vh;
+  color: var(--bone);
+  background: #101112;
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+.p-signal *, .p-signal *::before, .p-signal *::after { box-sizing: border-box; }
+.p-signal ::selection { background: var(--bone); color: #101112; }
+.p-signal a { color: inherit; }
+.p-signal a:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; border-radius: 1px; }
+.p-signal h1, .p-signal h2, .p-signal h3, .p-signal p, .p-signal ul, .p-signal figure { margin: 0; padding: 0; }
+
+.p-signal .sg-plate { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
+.p-signal .sg-page { position: relative; z-index: 1; padding-bottom: 96px; }
+.p-signal .sg-rail { position: absolute; top: 0; bottom: 0; left: var(--rail); width: 1px; background: var(--hair); }
+
+/* nav: one hairline */
+.p-signal .sg-nav {
+  position: relative; display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(20px, 4vw, 56px) 16px 0; border-bottom: 1px solid var(--hair);
+  font-size: 15px; letter-spacing: 0.01em;
+}
+.p-signal .sg-nav .sg-brand { text-decoration: none; font-weight: 600; width: var(--rail); padding-right: var(--gut); text-align: right; }
+.p-signal .sg-nav nav { display: flex; gap: 28px; padding-left: var(--gut); margin-right: auto; }
+.p-signal .sg-nav nav a, .p-signal .sg-links a, .p-signal .sg-rt a, .p-signal .sg-hero .sg-cta a {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  text-decoration-color: var(--hair); transition: text-decoration-color 0.2s;
+}
+.p-signal .sg-nav nav a { text-decoration: none; }
+.p-signal .sg-nav nav a:hover { text-decoration: underline; text-decoration-color: var(--bone); text-underline-offset: 5px; }
+.p-signal .sg-links a:hover, .p-signal .sg-rt a:hover, .p-signal .sg-hero .sg-cta a:hover { text-decoration-color: var(--hue, var(--bone)); }
+
+/* hero */
+.p-signal .sg-hero {
+  position: relative; min-height: calc(100svh - 56px - 20px); padding: 40px 0 120px;
+  display: grid; grid-template-columns: var(--rail) 1fr; align-content: center; align-items: start;
+}
+.p-signal .sg-name {
+  grid-column: 1; text-align: right; padding-right: var(--gut);
+  font-size: clamp(52px, 7.7vw, 116px); line-height: 0.9; font-weight: 700; letter-spacing: -0.045em;
+  display: flex; flex-direction: column;
+}
+.p-signal .sg-hero-copy { grid-column: 2; padding: 0.6em clamp(20px, 5vw, 80px) 0 var(--gut); max-width: 44rem; }
+.p-signal .sg-line { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.22; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.p-signal .sg-sub { margin-top: 18px; color: var(--dim); font-size: 18px; max-width: 34em; }
+.p-signal .sg-where { margin-top: 28px; font-size: 14px; color: var(--dim); letter-spacing: 0.02em; }
+.p-signal .sg-cta { margin-top: 28px; display: flex; gap: 28px; font-weight: 500; }
+.p-signal .sg-hint { position: absolute; left: calc(var(--rail) + var(--gut)); bottom: 72px; font-size: 13px; color: var(--dim); max-width: 26em; }
+
+/* rows hang off the rail */
+.p-signal .sg-row {
+  position: relative; display: grid; grid-template-columns: var(--rail) 1fr; padding: 44px 0 44px;
+}
+.p-signal .sg-row > .sg-lc, .p-signal .sg-row > .sg-h2 { padding-right: var(--gut); text-align: right; }
+.p-signal .sg-row > .sg-cell { padding: 0 clamp(20px, 5vw, 80px) 0 var(--gut); max-width: 46rem; }
+.p-signal .sg-h2 { font-size: clamp(40px, 5.2vw, 76px); line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+.p-signal .sg-h3 { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+.p-signal .sg-rt { font-size: 20px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
+.p-signal .sg-rt.big { font-size: clamp(22px, 2.2vw, 30px); letter-spacing: -0.02em; }
+.p-signal .sg-body { margin-top: 10px; color: var(--dim); font-size: 16px; max-width: 38em; }
+.p-signal .sg-dim { margin-top: 8px; color: var(--dim); font-size: 14px; letter-spacing: 0.02em; }
+.p-signal .sg-fact { margin-top: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.p-signal .sg-fact b { font-size: clamp(40px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
+.p-signal .sg-fact span { font-size: 13px; color: var(--dim); max-width: 17em; line-height: 1.35; }
+.p-signal .sg-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 15px; font-weight: 500; }
+.p-signal .sg-row .sg-links:first-child { margin-top: 0; }
+
+/* the rail segment encodes state in line form, never in hue alone */
+.p-signal .sg-seg { position: absolute; top: 0; bottom: 0; left: var(--rail); width: 1px; pointer-events: none; }
+.p-signal .sg-form-live .sg-seg { background: var(--hue); }
+.p-signal .sg-form-src .sg-seg { background: repeating-linear-gradient(to bottom, var(--hue) 0 7px, transparent 7px 14px); }
+.p-signal .sg-form-sodium .sg-seg { width: 4px; margin-left: -1px; background: linear-gradient(to right, var(--hue) 0 1px, transparent 1px 3px, var(--hue) 3px 4px); }
+
+/* the tick: a short mark on the rail that extends to a full plate when in view */
+.p-signal .sg-tick {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--hue); pointer-events: none;
+  clip-path: inset(0 calc(100% - var(--rail) - 14px) 0 calc(var(--rail) - 14px));
+  transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.p-signal .sg-row.sg-on .sg-tick { clip-path: inset(0 0 0 0); }
+.p-signal .sg-form-sodium .sg-tick { height: 4px; background: linear-gradient(to bottom, var(--hue) 0 1px, transparent 1px 3px, var(--hue) 3px 4px); }
+
+/* real media, one hairline, matted into graphite */
+.p-signal .sg-mat { margin-top: 22px; padding: 14px; background: #161718; outline: 1px solid rgba(236, 232, 222, 0.34); max-width: 640px; }
+.p-signal .sg-mat a { display: block; }
+.p-signal .sg-mat img { display: block; width: 100%; height: auto; max-height: 64vh; object-fit: contain; margin: 0 auto; }
+.p-signal .sg-mat.sg-portrait { max-width: 300px; }
+.p-signal .sg-mat.sg-portrait img { width: auto; max-width: 100%; }
+
+.p-signal .sg-legend { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--dim); padding-top: 6px; }
+.p-signal .sg-legend li { display: flex; align-items: center; gap: 14px; }
+.p-signal .sg-k { display: inline-block; width: 34px; height: 12px; flex: none; }
+.p-signal .sg-k.solid { background: linear-gradient(var(--bone), var(--bone)) center / 100% 1px no-repeat; }
+.p-signal .sg-k.dash { background: repeating-linear-gradient(to right, var(--bone) 0 6px, transparent 6px 10px) center / 100% 1px no-repeat; }
+.p-signal .sg-k.dbl { background: linear-gradient(#ffc21a, #ffc21a) 0 3px / 100% 1px no-repeat, linear-gradient(#ffc21a, #ffc21a) 0 8px / 100% 1px no-repeat; }
+
+/* contact: the calmest screen, the doubled sodium line carries the address */
+.p-signal #contact { padding-top: 96px; padding-bottom: 120px; min-height: 80svh; align-content: start; }
+.p-signal .sg-contact .sg-rt { max-width: 26em; }
+.p-signal .sg-mail {
+  display: inline-block; margin-top: 40px; padding-bottom: 14px; text-decoration: none; font-weight: 600; letter-spacing: -0.035em;
+  font-size: clamp(30px, 3.5vw, 52px); line-height: 1.1;
+  background: linear-gradient(#ffc21a, #ffc21a) 0 100% / 100% 1px no-repeat, linear-gradient(#ffc21a, #ffc21a) 0 calc(100% - 3px) / 100% 1px no-repeat;
+}
+.p-signal .sg-mail:focus-visible { outline-offset: 8px; }
+.p-signal .sg-contact .sg-links { margin-top: 36px; }
+.p-signal .sg-foot { position: relative; padding: 0 var(--gut) 0 0; }
+.p-signal .sg-foot p { margin: 0; width: var(--rail); text-align: right; padding-right: var(--gut); }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-signal .sg-tick { transition: none; }
+}
+
+/* phones: the rail moves to the left gutter */
+@media (max-width: 760px) {
+  .p-signal .sg-mail { font-size: 5.7vw; overflow-wrap: anywhere; }
+  .p-signal { --rail: 20px; --gut: 24px; font-size: 16px; }
+  .p-signal .sg-nav { padding: 16px 18px 14px 44px; }
+  .p-signal .sg-nav .sg-brand { width: auto; padding: 0; text-align: left; }
+  .p-signal .sg-nav nav { gap: 18px; padding: 0; margin: 0; }
+  .p-signal .sg-hero { grid-template-columns: 1fr; padding: 40px 0 120px; min-height: calc(100svh - 50px); align-content: start; }
+  .p-signal .sg-name { grid-column: 1; text-align: left; padding: 0 16px 0 44px; font-size: clamp(54px, 18vw, 88px); }
+  .p-signal .sg-hero-copy { grid-column: 1; padding: 28px 18px 0 44px; }
+  .p-signal .sg-line { font-size: 22px; }
+  .p-signal .sg-hint { left: 44px; right: 18px; bottom: 80px; }
+  .p-signal .sg-row { grid-template-columns: 1fr; padding: 36px 18px 36px 44px; row-gap: 14px; }
+  .p-signal .sg-row > .sg-lc, .p-signal .sg-row > .sg-h2 { padding: 0; text-align: left; }
+  .p-signal .sg-row > .sg-cell { padding: 0; max-width: none; }
+  .p-signal .sg-row > .sg-lc:empty { display: none; }
+  .p-signal .sg-row > .sg-cell:empty { display: none; }
+  .p-signal .sg-fact { align-items: flex-start; margin-top: 16px; }
+  .p-signal .sg-h2 { font-size: 44px; }
+  .p-signal .sg-tick { clip-path: inset(0 calc(100% - 20px - 12px) 0 calc(20px - 12px)); }
+  .p-signal .sg-row.sg-on .sg-tick { clip-path: inset(0 0 0 0); }
+  .p-signal .sg-mat { padding: 10px; }
+  .p-signal #contact { padding-top: 72px; }
+  .p-signal .sg-foot { padding: 0 18px 0 44px; }
+  .p-signal .sg-foot p { width: auto; text-align: left; padding: 0; }
+  .p-signal .sg-legend { padding-top: 0; }
+}
+
+.p-signal .sg-probe { position: absolute; left: 0; width: 1px; top: 0; height: 2px; pointer-events: none; visibility: hidden; }
