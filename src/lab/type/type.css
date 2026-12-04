@@ -74,7 +74,7 @@
 
 .p-type .panel { position: absolute; left: 50%; top: 50%; width: var(--W); height: var(--H); margin: calc(var(--H) / -2) 0 0 calc(var(--W) / -2); transform: translateZ(calc(var(--L) * -1)); background: var(--paper); }
 .p-type .panel-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: calc(var(--hh) + 28px) clamp(16px, 2.6vw, 40px) 88px; }
-.p-type .name { font-size: min(17.5vw, 34svh); font-stretch: 58%; color: var(--blue); letter-spacing: 0.005em; line-height: 0.8; text-wrap: nowrap; }
+.p-type .name { font-size: min(14.6vw, 32svh); font-stretch: 58%; color: var(--blue); letter-spacing: 0.005em; line-height: 0.8; text-wrap: nowrap; }
 .p-type .hero-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(20px, 4vw, 64px); align-items: end; }
 .p-type .hero-line { font: 560 clamp(20px, 2.35vw, 38px)/1.16 'Archivo', sans-serif; font-stretch: 92%; max-width: 26ch; letter-spacing: -0.01em; }
 .p-type .hero-side { display: grid; gap: 10px; max-width: 44ch; font-size: 16px; }
@@ -163,7 +163,7 @@
 
 /* ---------- flat strip (phones, reduced motion): snap scroller ---------- */
 .p-type.flat .strip { height: auto; }
-.p-type.flat .strip-stage { position: static; height: auto; overflow: visible; perspective: none; padding: 0 0 36px; --cw: 78vw; --ch: min(62svh, 520px); }
+.p-type.flat .strip-stage { position: static; height: auto; overflow: visible; perspective: none; padding: 0 0 36px; --cw: min(78vw, 440px); --ch: min(62svh, 520px); }
 .p-type.flat .strip-head { position: static; max-width: none; padding: 0 clamp(16px, 2.6vw, 40px) 20px; }
 .p-type.flat .ring { position: static; width: auto; height: auto; transform: none; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 clamp(16px, 2.6vw, 40px) 10px; scrollbar-width: thin; scrollbar-color: var(--blue) transparent; }
 .p-type.flat .rcard { position: relative; left: 0; top: 0; transform: none; flex: 0 0 var(--cw); scroll-snap-align: center; opacity: 1; }

@@ -10,7 +10,15 @@ const RING_STEP = 24; // degrees between strip cards
 
 /* Poster: a typeset wall panel. SVG textLength stretches each line to the
    poster edge to edge, so the type is the surface, not decoration on it. */
-function Poster({ lines, tone }: { lines: string[]; tone: 'blue' | 'paper' | 'navy' }) {
+function Poster({ lines, tone, vertical }: { lines: string[]; tone: 'blue' | 'paper' | 'navy'; vertical?: boolean }) {
+  if (vertical) {
+    return (
+      <svg className={`poster ${tone}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="100" className="pbg" />
+        <text transform="translate(72 97) rotate(-90)" fontSize={58} textLength={94} lengthAdjust="spacingAndGlyphs" className="ptxt">{lines[0]}</text>
+      </svg>
+    );
+  }
   const one = lines.length === 1;
   const size = one ? 54 : 40;
   const ys = one ? [70] : [47, 91];
@@ -27,16 +35,27 @@ function Poster({ lines, tone }: { lines: string[]; tone: 'blue' | 'paper' | 'na
 }
 
 type Tone = 'blue' | 'paper' | 'navy';
-interface P { lines: string[]; tone: Tone }
+interface P { lines: string[]; tone: Tone; vertical?: boolean }
 const up = (s: string) => s.toUpperCase();
 const yr = (s: string) => s.split(' ')[0];
 
 export default function TypePrototype() {
   const root = useRef<HTMLDivElement>(null);
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 760px)').matches);
   const [flat, setFlat] = useState(() => matchMedia('(max-width: 760px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* Wall words: only names, services, places and years from content.ts. */
   const walls = useMemo(() => {
+    const V = (lines: string[], tone: Tone): P => ({ lines, tone, vertical: true });
+    if (mobile) {
+      const t: Tone[] = ['blue', 'paper', 'navy'];
+      return {
+        left: [V(['VOICE AI'], t[0]), V(['MAC APPS'], t[1]), V([up(ME.first)], t[2])],
+        right: [V([up(WORK[2].name)], t[0]), V([up(WORK[3].name)], t[1]), V([up(WORK[1].name)], t[2])],
+        top: [{ lines: ['AI TOOLS'], tone: t[1] }, { lines: ['BACKENDS'], tone: t[0] }, { lines: [up(ME.place.split(',')[0])], tone: t[2] }],
+        bottom: [...CHAPTERS].reverse().map((c, i) => ({ lines: [`${up(c.where)} ${yr(c.when)}`], tone: t[2 - i] })),
+      };
+    }
     const left: P[] = [
       { lines: [up(ME.first), 'VERMA'], tone: 'blue' },
       { lines: ['VOICE AI', yr(CHAPTERS[2].when)], tone: 'paper' },
@@ -57,7 +76,7 @@ export default function TypePrototype() {
       tone: (['blue', 'paper', 'navy'] as Tone[])[i],
     }));
     return { left, right: [...right].reverse(), top, bottom: [...bottom].reverse() };
-  }, []);
+  }, [mobile]);
 
   useEffect(() => {
     const el = root.current!;
@@ -199,6 +218,7 @@ export default function TypePrototype() {
       reduced = mqR.matches;
       mobile = mqM.matches;
       setFlat(mobile || reduced);
+      setMobile(mobile);
       geo = geometry();
       tunnel.style.transform = '';
       ring.style.removeProperty('--ry');
@@ -273,7 +293,6 @@ export default function TypePrototype() {
             </div>
             </div>
             <div className="cap" aria-hidden="true">
-              <b>{ME.name}</b>
               <span>{ME.line}</span>
               <i className="dm">Scroll to fly in</i>
             </div>
