@@ -908,6 +908,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
   const chapters = qa<HTMLElement>('.f-ch');
   const pathEl = root.querySelector<HTMLElement>('.f-path');
   let chHover = -1;
+  let chPin = -1; // a month picked on the axis by click or tap stays picked
   let chOn = -1;
   let tone = '';
   const setCh = (i: number) => {
@@ -961,6 +962,7 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
       const pr = pathEl.getBoundingClientRect();
       if (pr.bottom > 0 && pr.top < vh) {
         if (chHover >= 0) setCh(chHover);
+        else if (chPin >= 0) setCh(chPin);
         else {
           let best = 0;
           let bd = Infinity;
@@ -1153,21 +1155,43 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const mark = q<HTMLElement>('.f-axis-mark', axis);
     const read = q<HTMLElement>('.f-axis-read', axis);
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const scrub = (e: PointerEvent) => {
-      const r = axis.getBoundingClientRect();
-      const k = clamp((e.clientX - r.left) / r.width);
+    let pinK = -1;
+    const show = (k: number) => {
       const m = Math.min(total - 1, Math.floor(k * total));
       const abs = 10 + m; // month 0 is November 2021
       mark.style.left = `${k * 100}%`;
       read.textContent = `${MONTHS[abs % 12]} ${2021 + Math.floor(abs / 12)}`;
       axis.dataset.live = '1';
-      const hit = spans.findIndex(([a, b]) => m >= a && m < b);
+      return spans.findIndex(([a, b]) => m >= a && m < b);
+    };
+    const at = (e: PointerEvent) => {
+      const r = axis.getBoundingClientRect();
+      return clamp((e.clientX - r.left) / r.width);
+    };
+    const scrub = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return; // touch: only a tap picks
+      const hit = show(at(e));
       chHover = hit;
       if (hit >= 0) setCh(hit);
     };
     on(axis, 'pointermove', scrub);
-    on(axis, 'pointerdown', scrub);
-    on(axis, 'pointerleave', () => { delete axis.dataset.live; chHover = -1; scrolled = true; kick(); });
+    on(axis, 'click', (e: MouseEvent) => {
+      const k = at(e as PointerEvent);
+      const hit = show(k);
+      if (hit < 0) return;
+      pinK = k;
+      chPin = hit;
+      chHover = -1;
+      setCh(hit);
+      chapters[hit].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+    on(axis, 'pointerleave', () => {
+      chHover = -1;
+      if (pinK >= 0) show(pinK);
+      else delete axis.dataset.live;
+      scrolled = true;
+      kick();
+    });
   }
 
   const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy]');
