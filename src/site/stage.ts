@@ -443,6 +443,36 @@ export function mountStage(root: HTMLElement, o: StageOpts): () => void {
     const text = node.firstChild;
     const pool = [...new Set(final.replace(/[^\p{L}\p{N}]/gu, ''))];
     if (reduced || !pool.length || !text || text.nodeType !== 3 || !document.createRange) return;
+    // Touch screens (iOS Safari misplaced the copies): shuffle the text itself, no
+    // copies. Only for one-line headings, so the layout cannot re-wrap.
+    if (matchMedia('(hover: none)').matches) {
+      if (!/nowrap|pre/.test(getComputedStyle(node).whiteSpace)) return;
+      const t = text as Text;
+      const t0 = performance.now();
+      const dur = ms + final.length * 9;
+      let over = false;
+      const end = () => {
+        if (over) return;
+        over = true;
+        t.data = final;
+        settling.delete(node);
+        running.delete(end);
+      };
+      settling.set(node, end);
+      running.add(end);
+      const tick = () => {
+        if (dead || over) return end();
+        const k = clamp((performance.now() - t0) / dur);
+        const n = Math.floor(outCubic(k) * final.length);
+        let out = '';
+        for (let i = 0; i < final.length; i++) out += i < n || !/[\p{L}\p{N}]/u.test(final[i]) ? final[i] : pool[(Math.random() * pool.length) | 0];
+        t.data = out;
+        if (k < 1) requestAnimationFrame(tick);
+        else end();
+      };
+      requestAnimationFrame(tick);
+      return;
+    }
     let host: HTMLElement = node;
     while (getComputedStyle(host).display === 'inline' && host.parentElement) host = host.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
